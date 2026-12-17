@@ -30,7 +30,7 @@ needed, so the site stays extremely fast.
 - [Sveltia CMS](https://sveltiacms.app) for no-code content editing (git-based — every published post
   becomes a real, versioned Markdown file in this repo). Note: Decap CMS's Netlify Identity + Git Gateway
   backend was discontinued by Netlify, so this project uses Sveltia CMS's GitHub backend instead.
-- Netlify (recommended host — free tier, easy custom domain)
+- Vercel (host — Hobby tier, project `vantessence` in the `vantessence` team, same team as Hamare Zamaane Mein)
 
 ## 🚀 Local development
 
@@ -43,59 +43,33 @@ Visit `http://localhost:4321`.
 
 ## 🔁 Deploying changes to the live site
 
-Netlify watches the GitHub `main` branch and auto-builds + publishes on every push — that's
-the only step required. To do it in one command from your local machine:
+Vercel watches the GitHub `main` branch and auto-builds + publishes on every push — that's
+the only step required. Pull requests get their own preview URL. To push from your local machine:
 
 ```bash
 npm run deploy "Describe what changed"
 ```
 
 This builds locally first (catching errors before they reach GitHub), commits, pulls/rebases
-any remote changes, and pushes to `main`. Netlify then rebuilds and publishes automatically
-in ~30-60 seconds at https://fastidious-praline-2bbf62.netlify.app/.
+any remote changes, and pushes to `main`. Vercel then rebuilds and publishes automatically
+in ~30-60 seconds at https://vantessence-vantessence.vercel.app/.
 
-## 📦 Deploying to a public domain (step-by-step)
+## 📦 Hosting on Vercel
 
-This site is designed to deploy on **Netlify's free tier**.
+Build settings live in `vercel.json` (framework `astro`, build `npm run build`, output `dist`,
+unknown paths return the home page with a 404 status).
 
-### 1. Push this project to GitHub
-```bash
-git init
-git add -A
-git commit -m "Initial personal brand site"
-# create a new empty repo on github.com, then:
-git remote add origin https://github.com/<your-username>/shailesh-kumar-brand.git
-git branch -M main
-git push -u origin main
-```
-
-### 2. Connect to Netlify
-1. Go to [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project**.
-2. Pick your GitHub repo. Build command: `npm run build`. Publish directory: `dist`. (Already configured in `netlify.toml`.)
-3. Deploy — you'll get a free `https://<random-name>.netlify.app` URL immediately.
-4. New Netlify projects are **private by default**. Once you have a successful deploy, click **Make public**
-   in the pre-launch toolbar (or Project configuration → General → Visitor access) so anyone can view it.
-
-### 3. Enable the no-code editor (`/admin`)
-`public/admin/config.yml` already points at this repo's GitHub backend. To log in:
+### Editing content (`/admin`)
+`public/admin/config.yml` points at this repo's GitHub backend, so the editor works on any host:
 1. On GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. Scope it to this repository only, with **Contents: Read and write** (and **Pull requests: Read and write**
-   if you ever enable the editorial workflow).
-3. Visit `https://<your-site>.netlify.app/admin`, click **Sign In with Token**, and paste the token.
-4. You can now create, edit, and delete posts visually. Every save creates a real commit to this GitHub repo
-   and triggers an automatic Netlify rebuild.
+2. Scope it to this repository only, with **Contents: Read and write**.
+3. Visit `/admin` on the live site, click **Sign In with Token**, and paste the token.
+4. Every save creates a real commit to this repo and triggers an automatic Vercel rebuild.
 
-To let someone else edit content too, just invite them to the GitHub repo with write access — no extra
-CMS configuration needed.
-
-### 4. Add your custom domain
-1. Buy a domain (e.g. via Namecheap, GoDaddy, Google Domains, Cloudflare Registrar — any registrar works).
-2. In Netlify: **Site configuration → Domain management → Add a domain**.
-3. Point your domain's DNS to Netlify (Netlify shows the exact records — usually an `A` record to Netlify's
-   load balancer + a `CNAME` for `www`), or transfer DNS to Netlify DNS for the simplest setup.
-4. Netlify automatically provisions a free HTTPS certificate (Let's Encrypt) once DNS resolves.
-
-Your site is now live on your own domain, publicly accessible, and editable from any browser at `/admin`.
+### Custom domain
+1. In Vercel: **Project vantessence → Settings → Domains → Add** `vantessence.com` and `www.vantessence.com`.
+2. Vercel shows the DNS records to set at your registrar (an `A` record for the apex and a `CNAME` for `www`).
+3. Vercel provisions HTTPS automatically once DNS resolves.
 
 ## ✍️ Writing a new post without the CMS UI (optional, manual method)
 
