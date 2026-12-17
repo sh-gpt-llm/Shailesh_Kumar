@@ -7,15 +7,49 @@ section** you can edit entirely from the browser — no coding required to publi
 ## ✨ What's inside
 
 - **Home** — animated gradient hero, live career stats, current role, featured writing.
-- **Journey** (`/journey`) — full career timeline 2007–2026 built from real career data (`src/data/career.ts`).
+- **Journey** (`/journey`) — full career timeline 2007–2026, built from the `timeline` and `education` content
+  collections (Markdown files in `src/content/timeline/` and `src/content/education/`, editable in `/admin`).
 - **What I Do** (`/work`) — consulting/advisory offerings + full capability map.
 - **Writing** (`/writing`) — blog, research, patterns, architecture, and strategy posts. Content lives as
   Markdown files in `src/content/writing/`.
+- **Practice** (`/practice`) — four working enterprise-architecture instruments (see below).
 - **Contact** (`/contact`) — simple, direct contact links.
 - **/admin** — a visual content editor ([Sveltia CMS](https://sveltiacms.app), the actively-maintained
   successor to Netlify/Decap CMS) for writing, editing, and publishing posts with zero code. This is the
   "editable page" requested — a rich Markdown editor with fields for title, description, category, tags,
   cover image, and draft/publish toggle.
+
+## 🧭 Practice tools
+
+`/practice` is the hub for four interactive instruments, arranged as Scout → Decide → Govern → Assure. Each one
+publishes its method openly and exposes its data as a JSON endpoint. They run entirely in the browser: no account,
+and nothing is sent to a server.
+
+| Instrument | Route | What it answers | Pages | Data and code |
+| --- | --- | --- | --- | --- |
+| **Emerging Technology & Innovation Radar** | `/radar/` | What is out there, and what do we think of it? Technologies across five industries placed in Adopt, Trial, Assess or Hold, each with a written brief. | `/radar/how-it-works/`, one page per technology at `/radar/<industry>/<tech>/`, generated OG images, `/radar/data.json` | `src/data/radar/` (one file per industry in `industries/`), `src/scripts/radar-app.ts` |
+| **NEXA** (technology assessment) | `/nexa/` | Should we do this specific thing? Scores a vendor, product or capability gap across weighted dimensions and returns a verdict: proof of concept, pilot, explore later, or park. | `/nexa/framework/`, `/nexa/data.json` | `src/data/nexa/framework.ts`, `src/scripts/nexa-app.ts` |
+| **EARB** (architecture review board) | `/earb/` | Is it ready to be decided, and who should decide it? Triage, readiness criteria, six decision outcomes, and the questions the board will ask. | `/earb/framework/`, `/earb/engage/`, `/earb/data.json` | `src/data/earb/`, `src/scripts/earb-app.ts`, `src/scripts/earb-engage.ts` |
+| **AI Governance** | `/ai-governance/` | What actually attaches to this AI use case? Classifies a use case into a review lane, assessment modules, generative and agentic overlays, and obligations, mapped to the EU AI Act, NIST AI RMF, ISO/IEC 42001 and the OECD principles. | `/ai-governance/framework/`, `/ai-governance/accountability/`, `/ai-governance/responsible-ai/`, `/ai-governance/standards/`, `/ai-governance/data.json` | `src/data/ai-governance/`, `src/scripts/ai-*.ts` |
+
+The instruments' content lives in TypeScript under `src/data/`, not in the CMS, so changing a score, weight or
+radar placement is a code change. `src/components/InstrumentSwitcher.astro` provides the navigation between them.
+
+**Radar build check:** `npm run build` first runs `scripts/validate-radar.mjs` (the `prebuild` step). It fails the
+build if any alias in `src/data/radar/canonical.ts` names a technology that doesn't exist in one of the industry
+files, which would otherwise silently drop rows from the cross-industry Compare view. If you rename or remove a
+radar technology, update `canonical.ts` too.
+
+## 🤖 Weekly draft-article Action
+
+`.github/workflows/content-research-agent.yml` runs every Monday at 08:00 UTC (and on demand from the Actions tab).
+It runs `scripts/content-agent.mjs`, which picks a rotating theme, asks an OpenAI model with web search to draft an
+article, and commits it to `src/content/writing/` with `draft: true`. Drafts never appear on the live site until you
+review them in `/admin` and turn the draft toggle off.
+
+- Needs an `OPENAI_API_KEY` repository secret (**Settings → Secrets and variables → Actions**).
+- Runs on Node 22, matching the `engines` requirement in `package.json`.
+- Theme rotation state is kept in `scripts/.content-agent-state.json`.
 
 ## 🎨 Design
 
@@ -33,6 +67,8 @@ needed, so the site stays extremely fast.
 - Netlify (recommended host — free tier, easy custom domain)
 
 ## 🚀 Local development
+
+Requires Node.js 22.12 or newer (see `engines` in `package.json`).
 
 ```bash
 npm install
@@ -119,12 +155,33 @@ Your content in Markdown goes here.
 
 ```
 src/
-  content/writing/     # every blog/research/pattern/strategy post (Markdown)
-  content.config.ts    # content collection schema
-  data/career.ts        # career timeline, competencies, stats — edit this to update your journey
+  content/
+    writing/            # every blog/research/pattern/strategy post (Markdown)
+    timeline/           # career roles shown on /journey
+    education/          # education entries shown on /journey
+    competencies/       # core competencies
+    offerings/          # consulting offerings shown on /work
+  content.config.ts     # content collection schemas
+  data/
+    site.json           # hero text, stats and other site-wide settings (editable in /admin → Settings)
+    radar/              # Technology Radar data, one file per industry
+    nexa/               # NEXA framework dimensions and weights
+    earb/               # EARB operating model and engagement data
+    ai-governance/      # AI Governance model, triage rules, standards mapping
+  scripts/              # client-side code for the Practice instruments
   layouts/BaseLayout.astro
-  components/           # SectionHeading, TimelineItem, PostCard
-  pages/                 # index, journey, work, writing, contact
+  components/           # SectionHeading, TimelineItem, PostCard, InstrumentSwitcher, Analytics
+  pages/                # index, journey, work, writing, contact, practice, radar, nexa, earb, ai-governance,
+                        # plus sitemap.xml and llms.txt
+scripts/
+  content-agent.mjs     # weekly draft-article generator (run by the GitHub Action)
+  validate-radar.mjs    # prebuild check for the Radar's canonical aliases
+  deploy.sh             # `npm run deploy`
 public/
-  admin/                 # Sveltia CMS no-code editor (index.html + config.yml)
+  admin/                # Sveltia CMS no-code editor (index.html + config.yml)
+.github/workflows/
+  content-research-agent.yml  # weekly draft-article Action
 ```
+
+Most career content (timeline, education, competencies, offerings, site settings) can be edited without code in
+`/admin`. The Practice instruments are edited in code under `src/data/`.

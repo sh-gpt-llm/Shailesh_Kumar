@@ -23,7 +23,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          # Keep in step with "engines" in package.json (>=22.12.0). "22" resolves
+          # to the newest 22.x release, which is always above 22.12.
+          node-version: "22"
 
       - name: Research and draft a new article
         env:
