@@ -69,9 +69,9 @@ export function initEarbApp() {
       if (!match) {
         return {
           name,
-          ring: 'not on the radar',
+          ring: 'not in the Tech Horizon',
           severity: 'caution' as const,
-          note: 'Not assessed on the radar. Expect to be asked what evidence supports it.',
+          note: 'Not assessed in the Tech Horizon. Expect to be asked what evidence supports it.',
           url: '/radar/',
         };
       }
@@ -97,7 +97,7 @@ export function initEarbApp() {
         name: match.name,
         ring: ringLabel(match.ring),
         severity: 'clear' as const,
-        note: 'Established position on the radar. Unlikely to be contested on principle.',
+        note: 'Established position in the Tech Horizon. Unlikely to be contested on principle.',
         url: match.url,
       };
     });
@@ -194,9 +194,9 @@ export function initEarbApp() {
               : ''
           }
 
-          <label class="mt-6 block text-xs font-semibold uppercase tracking-wide text-cyan-400" for="earb-tech">Technologies in scope <span class="font-normal normal-case tracking-normal text-mist/60">— optional, checked against the radar</span></label>
+          <label class="mt-6 block text-xs font-semibold uppercase tracking-wide text-cyan-400" for="earb-tech">Technologies in scope <span class="font-normal normal-case tracking-normal text-mist/60">— optional, checked against the Tech Horizon</span></label>
           <input id="earb-tech" type="text" value="${esc(techQuery)}" autocomplete="off"
-            placeholder="Search the radar, or type your own…"
+            placeholder="Search the Tech Horizon, or type your own…"
             class="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-mist/50 focus:border-violet-400 focus:outline-none" />
           ${
             suggestions.length
@@ -206,7 +206,7 @@ export function initEarbApp() {
                   )
                   .join('')}</div>`
               : techQuery.trim()
-                ? `<button data-action="tech-add-custom" class="mt-2 text-xs text-mist underline decoration-dotted hover:text-white">Add “${esc(techQuery.trim())}” — not on the radar</button>`
+                ? `<button data-action="tech-add-custom" class="mt-2 text-xs text-mist underline decoration-dotted hover:text-white">Add “${esc(techQuery.trim())}” — not in the Tech Horizon</button>`
                 : ''
           }
           ${
@@ -396,7 +396,7 @@ export function initEarbApp() {
               flags.length
                 ? `<div class="mt-6">
                      <h3 class="font-display text-sm font-semibold uppercase tracking-[0.2em] text-mist">Technology positions</h3>
-                     <p class="mt-1 text-xs text-mist/70">Checked against the Emerging Technology &amp; Innovation Radar.</p>
+                     <p class="mt-1 text-xs text-mist/70">Checked against the Emerging Technology Horizon.</p>
                      <ul class="mt-3 space-y-2">
                        ${flags
                          .map((f) => {

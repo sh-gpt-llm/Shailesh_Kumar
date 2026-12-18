@@ -12,7 +12,7 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: 'How to read the Emerging Technology & Innovation Radar',
+    name: 'How to read the Emerging Technology Horizon',
     description: `A guide to reading a technology radar: what the Adopt, Trial, Assess and Hold rings mean, how quadrants and momentum work, and how to turn the radar into a gap analysis for your own organisation.`,
     url: pageUrl,
     totalTime: 'PT3M',
@@ -38,15 +38,15 @@ const schema = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Radar', item: radarUrl },
+      { '@type': 'ListItem', position: 1, name: 'Tech Horizon', item: radarUrl },
       { '@type': 'ListItem', position: 2, name: 'How it works', item: pageUrl },
     ],
   },
 ];
 ---
 <BaseLayout
-  title="How to read the technology radar"
-  description={`How to read the Emerging Technology & Innovation Radar — what Adopt, Trial, Assess and Hold mean, how quadrants and momentum work, and how to turn ${totalTech} technology assessments into a gap analysis for your own organisation.`}
+  title="How to read the Tech Horizon"
+  description={`How to read the Emerging Technology Horizon — what Adopt, Trial, Assess and Hold mean, how quadrants and momentum work, and how to turn ${totalTech} technology assessments into a gap analysis for your own organisation.`}
 >
   <Fragment slot="head">
     <link rel="canonical" href={pageUrl} />
@@ -55,17 +55,17 @@ const schema = [
 
   <article class="mx-auto max-w-3xl px-6 py-16 sm:py-24">
     <nav class="text-xs text-mist">
-      <a href="/radar/" class="transition hover:text-white">Radar</a>
+      <a href="/radar/" class="transition hover:text-white">Tech Horizon</a>
       <span class="mx-2 text-mist/50">/</span>
       <span class="text-white">How it works</span>
     </nav>
 
     <p class="mt-8 text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">How this works</p>
     <h1 class="mt-4 font-display text-3xl font-semibold text-white sm:text-5xl">
-      How to read <span class="gradient-text">the radar</span>
+      How to read <span class="gradient-text">the Tech Horizon</span>
     </h1>
     <p class="mt-5 text-base leading-relaxed text-mist">
-      The Emerging Technology &amp; Innovation Radar places {totalTech} technologies across {INDUSTRIES.length} industries
+      The Emerging Technology Horizon places {totalTech} technologies across {INDUSTRIES.length} industries
       into four rings, each with a written brief explaining the call. This page explains how to read it, how to make it
       answer for your own organisation, and what you can take away.
     </p>
@@ -128,7 +128,7 @@ const schema = [
 
     <div class="mt-14 flex flex-wrap items-center gap-4">
       <a href="/radar/" class="rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 px-6 py-3 text-sm font-semibold text-ink transition hover:opacity-90">
-        Open the radar
+        Open the Tech Horizon
       </a>
       {/* Served as application/json so crawlers read it inline; the attribute makes a click save it. */}
       <a

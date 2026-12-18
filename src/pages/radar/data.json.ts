@@ -8,7 +8,7 @@ export const GET: APIRoute = ({ site }) => {
   const base = site?.href.replace(/\/$/, '') ?? 'https://vantessence.com';
 
   const payload = {
-    name: 'Emerging Technology & Innovation Radar',
+    name: 'Emerging Technology Horizon',
     description:
       'An independent, industry-agnostic technology radar. Each technology is placed in Adopt, Trial, Assess or Hold with a written brief explaining the placement.',
     author: { name: 'Shailesh Kumar', url: `${base}/` },

@@ -34,13 +34,13 @@ const RING_COLOR: Record<Ring, string> = {
 };
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: 'radar', label: 'Radar', hint: 'Tech Sky: every technology as a star in its quadrant' },
+  { id: 'radar', label: 'Sky View', hint: 'Every technology as a star in its quadrant' },
   { id: 'list', label: 'List', hint: 'Every technology as one index, grouped by quadrant and ring' },
   { id: 'roadmap', label: 'Roadmap', hint: 'When to act, and what each technology builds on' },
   { id: 'compare', label: 'Compare', hint: 'One technology, seen across all five industries at once' },
   { id: 'position', label: 'Your Position', hint: 'Mark where you stand and get a gap analysis' },
   { id: 'ecosystem', label: 'Ecosystem', hint: 'The vendors and platforms building in this space' },
-  { id: 'functions', label: 'By Function', hint: "The radar through each business function's lens" },
+  { id: 'functions', label: 'By Function', hint: "The Tech Horizon through each business function's lens" },
   { id: 'geography', label: 'Geography', hint: 'Where capability concentrates around the world' },
 ];
 
@@ -218,7 +218,7 @@ export function initRadarApp() {
     return `
       <section class="mx-auto max-w-6xl px-6 pt-10 pb-6">
         <div class="flex flex-wrap items-center gap-3">
-          <p class="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">Emerging Technology &amp; Innovation Radar</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">Emerging Technology Horizon</p>
           <span class="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-mist">${esc(ind.edition.label)}</span>
         </div>
         <h1 class="mt-4 font-display text-3xl font-semibold text-white sm:text-5xl">
@@ -319,7 +319,7 @@ export function initRadarApp() {
         <div class="glass min-w-0 rounded-3xl p-3 sm:p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1 no-print">
             <div>
-              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Sky</p>
+              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Horizon</p>
               <p class="mt-1 text-xs text-mist">One region per quadrant. Bigger, brighter stars near the centre are closer to adoption.</p>
             </div>
             <div class="flex gap-2">
@@ -414,7 +414,7 @@ export function initRadarApp() {
           ${rings}
         </div>`;
     }).join('');
-    return `<div class="pb-10"><p class="text-lg italic text-mist">The complete radar · <strong class="text-white">${items.length}</strong> technologies, by quadrant &amp; ring</p>${groups}</div>`;
+    return `<div class="pb-10"><p class="text-lg italic text-mist">The complete Tech Horizon · <strong class="text-white">${items.length}</strong> technologies, by quadrant &amp; ring</p>${groups}</div>`;
   }
 
   /* ------------------------------------------------------------ compare tab */
@@ -474,7 +474,7 @@ export function initRadarApp() {
               </div>
               <p class="mt-2 font-display text-sm font-semibold text-white">${esc(e.tech.name)}</p>
               <p class="mt-1.5 text-sm leading-relaxed text-mist">${esc(e.tech.brief)}</p>
-              <button data-action="goto-tech" data-slug="${e.industry.slug}" data-id="${e.tech.id}" class="mt-3 text-xs font-semibold text-cyan-300 hover:underline">Open in the ${esc(e.industry.name)} radar →</button>
+              <button data-action="goto-tech" data-slug="${e.industry.slug}" data-id="${e.tech.id}" class="mt-3 text-xs font-semibold text-cyan-300 hover:underline">Open in the ${esc(e.industry.name)} Tech Horizon →</button>
             </div>`
             )
             .join('')}
@@ -487,7 +487,7 @@ export function initRadarApp() {
         <h2 class="font-display text-2xl font-semibold text-white">One technology. <em class="gradient-text not-italic">Five industries.</em></h2>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-mist">
           The same technology rarely sits in the same ring everywhere. This view lines up each cross-cutting theme
-          across all five radars, so you can see exactly where your industry leads — and where it lags.
+          across all five industries, so you can see exactly where your industry leads — and where it lags.
         </p>
 
         <div class="mt-6 grid gap-3 sm:grid-cols-3">
@@ -563,7 +563,7 @@ export function initRadarApp() {
       <div class="pb-10">
         <h2 class="font-display text-2xl font-semibold text-white">Where do <em class="gradient-text not-italic">you</em> actually stand?</h2>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-mist">
-          Mark your organisation's stance on each technology. The radar overlays your position and produces a gap
+          Mark your organisation's stance on each technology. The Tech Horizon overlays your position and produces a gap
           analysis against this edition. Everything stays in your browser — nothing is sent anywhere.
         </p>
 
@@ -643,7 +643,7 @@ export function initRadarApp() {
         <h2 class="font-display text-2xl font-semibold text-white">What the ecosystem is building next.</h2>
         <div class="mt-6 grid grid-cols-3 gap-4 sm:max-w-md">
           <div class="glass rounded-xl p-4 text-center"><div class="font-display text-xl font-bold text-white">${ind.ecosystem.length}</div><div class="text-xs text-mist">players</div></div>
-          <div class="glass rounded-xl p-4 text-center"><div class="font-display text-xl font-bold text-white">${onRadar}</div><div class="text-xs text-mist">on the radar</div></div>
+          <div class="glass rounded-xl p-4 text-center"><div class="font-display text-xl font-bold text-white">${onRadar}</div><div class="text-xs text-mist">in the Tech Horizon</div></div>
           <div class="glass rounded-xl p-4 text-center"><div class="font-display text-xl font-bold text-white">${ind.movements.length}</div><div class="text-xs text-mist">movements</div></div>
         </div>
         <h3 class="mt-10 font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Movements to watch</h3>
@@ -684,7 +684,7 @@ export function initRadarApp() {
   function functionsTab(ind: IndustryRadar) {
     return `
       <div class="pb-10">
-        <h2 class="font-display text-2xl font-semibold text-white">The radar, through each function's lens.</h2>
+        <h2 class="font-display text-2xl font-semibold text-white">The Tech Horizon, through each function's lens.</h2>
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           ${ind.functions
             .map(
@@ -782,7 +782,7 @@ export function initRadarApp() {
       <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
         <p class="text-xs text-mist">
           First time here?
-          <button data-action="open-guide" class="ml-1 font-semibold text-white underline decoration-dotted">See how to read the radar</button>
+          <button data-action="open-guide" class="ml-1 font-semibold text-white underline decoration-dotted">See how to read the Tech Horizon</button>
         </p>
         <button data-action="dismiss-hint" aria-label="Dismiss" class="text-xs text-mist/70 transition hover:text-white">Dismiss</button>
       </div>`;
@@ -793,7 +793,7 @@ export function initRadarApp() {
     const step = GUIDE_STEPS[guideStep];
     const last = guideStep === GUIDE_STEPS.length - 1;
     return `
-      <div data-action="close-guide" data-overlay role="dialog" aria-modal="true" aria-label="How the radar works"
+      <div data-action="close-guide" data-overlay role="dialog" aria-modal="true" aria-label="How the Tech Horizon works"
         class="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
         <div data-stop class="glow-border w-full max-w-xl rounded-3xl border border-white/15 bg-ink-soft shadow-2xl shadow-black/60">
           <div class="max-h-[85vh] overflow-y-auto overflow-x-hidden rounded-3xl p-7">
@@ -853,7 +853,7 @@ export function initRadarApp() {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display text-base font-semibold text-white">Start here</h2>
-              <p class="mt-1 text-sm text-mist">Ninety seconds, tailored to how you'll actually use this radar.</p>
+              <p class="mt-1 text-sm text-mist">Ninety seconds, tailored to how you'll actually use the Tech Horizon.</p>
             </div>
             ${active ? `<button data-action="clear-role" class="rounded-xl bg-white/10 px-3 py-1.5 text-xs text-white">Clear</button>` : ''}
           </div>
@@ -1022,7 +1022,7 @@ export function initRadarApp() {
             <div>
               <h2 class="font-display text-xl font-semibold text-white">Get the next edition.</h2>
               <p class="mt-2 text-sm leading-relaxed text-mist">
-                Each edition re-scores every technology and tracks what moved. No spam, no sharing your address — just the radar.
+                Each edition re-scores every technology and tracks what moved. No spam, no sharing your address — just the Tech Horizon.
               </p>
             </div>
             <form data-subscribe action="https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}" method="post" target="_blank" class="flex flex-col gap-2">
@@ -1073,7 +1073,7 @@ export function initRadarApp() {
       <section class="mx-auto max-w-6xl px-6 py-10">
         <h2 class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Methodology</h2>
         <p class="mt-2 text-sm text-mist no-print">
-          <a href="/radar/how-it-works/" class="underline decoration-dotted transition hover:text-white">How to read this radar</a>
+          <a href="/radar/how-it-works/" class="underline decoration-dotted transition hover:text-white">How to read the Tech Horizon</a>
           — the full guide to rings, quadrants and how placements are decided.
         </p>
         <div class="mt-4 grid gap-6 sm:grid-cols-3">
@@ -1100,7 +1100,7 @@ export function initRadarApp() {
             </ul>
           </div>
         </div>
-        <p class="mt-8 text-xs text-mist/70">An independent, industry-agnostic radar curated by Shailesh Kumar. Not affiliated with, and containing no confidential information from, any employer.</p>
+        <p class="mt-8 text-xs text-mist/70">An independent, industry-agnostic Tech Horizon curated by Shailesh Kumar. Not affiliated with, and containing no confidential information from, any employer.</p>
       </section>`;
   }
 
@@ -1589,7 +1589,7 @@ export function initRadarApp() {
       if (res.ok && out.ok) {
         const inbox = inboxLinkFor(String(data.get('email') || ''));
         form.innerHTML = `<div class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-white">
-          <p>Almost done — check your inbox and click the confirmation link to start receiving the radar.</p>
+          <p>Almost done — check your inbox and click the confirmation link to start receiving the Tech Horizon.</p>
           ${inbox ? `<a href="${inbox.url}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:opacity-90">Open ${inbox.name} →</a>` : ''}
           <p class="mt-2 text-xs text-mist">Can’t see it? Check your spam or promotions folder.</p>
         </div>`;

@@ -88,7 +88,7 @@ export const GET: APIRoute = ({ site }) => {
 
     radarPrefill: {
       description:
-        'Where the subject matches a technology on the Emerging Technology & Innovation Radar, starting values are offered for the dimensions that are properties of the technology itself. The remaining dimensions describe the assessing organisation and are never inferred.',
+        'Where the subject matches a technology on the Emerging Technology Horizon, starting values are offered for the dimensions that are properties of the technology itself. The remaining dimensions describe the assessing organisation and are never inferred.',
       source: `${base}/radar/data.json`,
       prefillable: PREFILLABLE,
       neverInferred: DIMENSIONS.filter((d) => !PREFILLABLE.includes(d.id)).map((d) => d.id),

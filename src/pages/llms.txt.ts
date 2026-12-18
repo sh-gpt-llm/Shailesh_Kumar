@@ -13,11 +13,11 @@ export const GET: APIRoute = ({ site }) => {
   const body = `# Shailesh Kumar — vantessence.com
 
 > Enterprise architect specialising in AI strategy and digital transformation.
-> Publisher of the Emerging Technology & Innovation Radar: an independent,
+> Publisher of the Emerging Technology Horizon: an independent,
 > industry-agnostic assessment of ${routes.length} technologies across
 > ${INDUSTRIES.length} industries.
 
-## Emerging Technology & Innovation Radar
+## Emerging Technology Horizon
 
 Each technology is placed in one of four rings, with a written brief explaining why:
 
@@ -113,7 +113,7 @@ containment; shadow-AI discovery methods; a five-level maturity model; and progr
 
 ## Citation
 
-Free to cite with attribution to Shailesh Kumar (vantessence.com). The radar is independent
+Free to cite with attribution to Shailesh Kumar (vantessence.com). The Tech Horizon is independent
 and is not affiliated with, nor does it contain confidential information from, any employer or vendor.
 `;
 

@@ -42,7 +42,7 @@ export interface Suggestion {
 
 export function suggestFrom(match: RadarMatch): Suggestion {
   let differentiation = RING_TO_DIFFERENTIATION[match.ring];
-  let diffReason = `${match.name} sits in ${match.ring.toUpperCase()} on the radar`;
+  let diffReason = `${match.name} sits in ${match.ring.toUpperCase()} in the Tech Horizon`;
 
   if (match.momentum === 'new') {
     differentiation = Math.min(4, differentiation + 1);
@@ -57,7 +57,7 @@ export function suggestFrom(match: RadarMatch): Suggestion {
   const horizon = HORIZON_TO_TIME_TO_VALUE.find((h) => match.timeHorizon.includes(h.match));
   const timeToValue = horizon?.score ?? 2;
   const ttvReason = horizon
-    ? `The radar puts its time horizon at “${match.timeHorizon}”.`
+    ? `The Tech Horizon puts its time horizon at “${match.timeHorizon}”.`
     : 'No time horizon is recorded, so this is left mid-scale.';
 
   return {

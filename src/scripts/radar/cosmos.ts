@@ -1,7 +1,7 @@
 import type { QuadrantId, Ring, Technology } from '../../data/radar/types';
 
 /**
- * "Tech Sky": the radar's data as a calm night sky. Each quadrant is a soft
+ * "Tech Horizon": the radar's data as a calm night sky. Each quadrant is a soft
  * glow of colour; each technology is a star inside it. Star size and colour
  * show its ring (Adopt is the largest and brightest, at the heart of its
  * glow; Hold is small and dim at the edge). Momentum, picks and new entries
@@ -221,7 +221,7 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
   const layer = document.createElement('div');
   layer.className = 'absolute inset-0';
   layer.setAttribute('role', 'group');
-  layer.setAttribute('aria-label', 'Tech Sky: one region per quadrant, one star per technology. Bigger, brighter stars nearer the centre of a region are closer to adoption.');
+  layer.setAttribute('aria-label', 'Tech Horizon: one region per quadrant, one star per technology. Bigger, brighter stars nearer the centre of a region are closer to adoption.');
   stage.appendChild(layer);
 
   const tip = document.createElement('div');
