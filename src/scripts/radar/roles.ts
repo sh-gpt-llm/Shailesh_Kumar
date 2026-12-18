@@ -60,7 +60,7 @@ export const ROLE_PATHS: RolePath[] = [
       { title: 'Go straight to Assess', detail: 'Early enough to matter, real enough to be worth understanding.' },
       { title: 'Read the watchlist', detail: 'Signals that are not yet technologies — where the next edition’s entries come from.' },
       { title: 'Check Geography', detail: 'Where capability concentrates tells you where capital and talent are flowing.' },
-      { title: 'Use Ecosystem', detail: 'Today’s vendor roadmap is tomorrow’s radar entry.' },
+      { title: 'Use Ecosystem', detail: 'Today’s vendor roadmap is tomorrow’s Tech Horizon entry.' },
     ],
     pick: (ind) => byRing(ind, ['assess']),
   },

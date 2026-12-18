@@ -174,10 +174,10 @@ const schema = [
     </section>
 
     <section class="mt-14">
-      <h2 class="font-display text-2xl font-semibold text-white">Starting scores from the radar</h2>
+      <h2 class="font-display text-2xl font-semibold text-white">Starting scores from Tech Horizon</h2>
       <p class="mt-3 text-sm leading-relaxed text-mist">
         Where what you are assessing matches a technology on the
-        <a href="/radar/" class="underline decoration-dotted hover:text-white">Emerging Technology &amp; Innovation Radar</a>,
+        <a href="/radar/" class="underline decoration-dotted hover:text-white">Emerging Technology Horizon</a>,
         NEXA offers starting values for two dimensions. Only two, because only two are properties of the technology
         itself. The other {DIMENSIONS.length - PREFILLABLE.length} — capability gap, estate overlap, strategic alignment
         and reversibility — describe your organisation, not the product, and guessing them would be dishonest.
@@ -188,7 +188,7 @@ const schema = [
       <table class="mt-3 w-full border-collapse text-left text-sm">
         <thead>
           <tr class="border-b border-white/10 text-xs uppercase tracking-wide text-mist">
-            <th class="py-2 pr-3">Radar ring</th>
+            <th class="py-2 pr-3">Tech Horizon ring</th>
             <th class="py-2 pr-3">Suggested score</th>
             <th class="py-2">Why</th>
           </tr>
@@ -216,7 +216,7 @@ const schema = [
       <ul class="mt-3 space-y-1.5">
         {HORIZON_TO_TIME_TO_VALUE.map((h) => (
           <li class="text-sm text-mist">
-            <span class="font-mono text-white">{h.score}</span> — radar horizon “{h.match}”
+            <span class="font-mono text-white">{h.score}</span> — Tech Horizon horizon “{h.match}”
           </li>
         ))}
       </ul>
@@ -275,7 +275,7 @@ const schema = [
         or view it in the browser
       </a>
       <a href="/radar/" class="text-sm text-mist underline decoration-dotted transition hover:text-white">
-        See the technology radar
+        See the Tech Horizon
       </a>
     </div>
 

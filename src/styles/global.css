@@ -239,3 +239,13 @@ body {
     break-inside: avoid;
   }
 }
+/* ------------------------------------------------------ radar: tech cosmos */
+
+.cosmos-star {
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+.cosmos-star:focus-visible {
+  box-shadow: 0 0 0 2px #fbbf24;
+}

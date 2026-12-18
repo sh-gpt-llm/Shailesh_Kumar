@@ -35,7 +35,7 @@ const elsewhere = canonical
 
 const pageUrl = new URL(`/radar/${industry.slug}/${slugify(tech.name)}/`, Astro.site).href;
 const ogUrl = new URL(`/radar/og/${industry.slug}/${slugify(tech.name)}.png`, Astro.site).href;
-const description = `${tech.summary} Placed in "${ringLabel}" on the ${industry.name} Emerging Technology & Innovation Radar.`;
+const description = `${tech.summary} Placed in "${ringLabel}" on the ${industry.name} Emerging Technology Horizon.`;
 
 const schema = {
   '@context': 'https://schema.org',
@@ -47,12 +47,12 @@ const schema = {
   datePublished: industry.edition.published,
   author: { '@type': 'Person', name: 'Shailesh Kumar', url: 'https://vantessence.com/' },
   publisher: { '@type': 'Person', name: 'Shailesh Kumar' },
-  about: { '@type': 'DefinedTerm', name: tech.name, description: tech.summary, inDefinedTermSet: `${industry.name} Technology Radar` },
+  about: { '@type': 'DefinedTerm', name: tech.name, description: tech.summary, inDefinedTermSet: `${industry.name} Tech Horizon` },
   keywords: [...tech.tags, industry.name, ringLabel, quadrant?.name].filter(Boolean).join(', '),
-  isPartOf: { '@type': 'Dataset', name: `Emerging Technology & Innovation Radar — ${industry.name}`, url: new URL(`/radar/?industry=${industry.slug}`, Astro.site).href },
+  isPartOf: { '@type': 'Dataset', name: `Emerging Technology Horizon — ${industry.name}`, url: new URL(`/radar/?industry=${industry.slug}`, Astro.site).href },
 };
 ---
-<BaseLayout title={`${tech.name} · ${industry.name} Radar`} description={description}>
+<BaseLayout title={`${tech.name} · ${industry.name} Tech Horizon`} description={description}>
   <Fragment slot="head">
     <link rel="canonical" href={pageUrl} />
     <meta property="og:image" content={ogUrl} />
@@ -64,7 +64,7 @@ const schema = {
 
   <article class="mx-auto max-w-3xl px-6 pt-16 pb-24">
     <nav aria-label="Breadcrumb" class="text-xs text-mist">
-      <a href="/radar/" class="hover:text-white">Radar</a>
+      <a href="/radar/" class="hover:text-white">Tech Horizon</a>
       <span class="mx-1.5">/</span>
       <a href={`/radar/?industry=${industry.slug}`} class="hover:text-white">{industry.name}</a>
     </nav>
@@ -149,10 +149,10 @@ const schema = {
 
     <div class="mt-10 border-t border-white/10 pt-6 text-sm text-mist">
       <p>
-        From the <a href={`/radar/?industry=${industry.slug}&tech=${tech.id}`} class="text-cyan-300 underline">{industry.name} Emerging Technology &amp; Innovation Radar</a>,
+        From the <a href={`/radar/?industry=${industry.slug}&tech=${tech.id}`} class="text-cyan-300 underline">{industry.name} Emerging Technology Horizon</a>,
         {' '}{industry.edition.label}, published {industry.edition.published}.
       </p>
-      <p class="mt-2 text-xs text-mist/70">An independent, industry-agnostic radar curated by Shailesh Kumar.</p>
+      <p class="mt-2 text-xs text-mist/70">An independent, industry-agnostic Tech Horizon curated by Shailesh Kumar.</p>
     </div>
   </article>
 </BaseLayout>

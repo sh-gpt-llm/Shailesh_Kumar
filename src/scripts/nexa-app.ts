@@ -14,7 +14,7 @@ import { download } from './radar/export';
 const esc = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
-// One flat catalogue of every technology on the radar, used as the estate picker's
+// One flat catalogue of every technology in the Tech Horizon, used as the estate picker's
 // vocabulary and as the source for score prefill. Names recur across industries,
 // so it is deduplicated by name.
 const CATALOGUE: RadarMatch[] = [
@@ -191,7 +191,7 @@ export function initNexaApp() {
           <textarea id="nexa-capability" rows="3"
             placeholder="${isVendor ? 'e.g. Reads inbound claims and drafts a first-pass assessment for a human to approve.' : 'e.g. Legal takes nine days to review standard supplier contracts and the queue is growing.'}"
             class="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white placeholder:text-mist/50 focus:border-violet-400 focus:outline-none">${esc(a.capability)}</textarea>
-          <p class="mt-2 text-xs text-mist/70">This text is used to search the radar for things you may already own. It never leaves your browser.</p>
+          <p class="mt-2 text-xs text-mist/70">This text is used to search the Tech Horizon for things you may already own. It never leaves your browser.</p>
 
           <div class="mt-7 flex items-center justify-between gap-3">
             <button data-action="abandon" class="text-sm text-mist transition hover:text-white">Start over</button>
@@ -227,7 +227,7 @@ export function initNexaApp() {
           <h2 class="mt-3 font-display text-2xl font-semibold text-white">What do you already run that is close to this?</h2>
           <p class="mt-3 text-sm leading-relaxed text-mist">
             This is the question most assessments skip, and it is the one that most often changes the answer. Search the
-            ${CATALOGUE.length} technologies on the radar, or type your own. Be generous — "close enough" counts.
+            ${CATALOGUE.length} technologies in the Tech Horizon, or type your own. Be generous — "close enough" counts.
           </p>
 
           <input id="nexa-estate-search" type="text" value="${esc(estateQuery)}" autocomplete="off"
@@ -250,7 +250,7 @@ export function initNexaApp() {
               : `<p class="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-3 text-xs text-mist">Nothing declared yet. If you genuinely run nothing in this space, that itself is a finding — carry on.</p>`
           }
 
-          <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-cyan-400">Closest matches on the radar</p>
+          <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-cyan-400">Closest matches in the Tech Horizon</p>
           <div class="mt-2 space-y-1.5">
             ${
               suggestions.length
@@ -265,7 +265,7 @@ export function initNexaApp() {
               </button>`
                     )
                     .join('')
-                : `<p class="text-xs text-mist">No radar match. ${
+                : `<p class="text-xs text-mist">No Tech Horizon match. ${
                     estateQuery.trim()
                       ? `<button data-action="estate-add-custom" class="underline decoration-dotted hover:text-white">Add “${esc(estateQuery.trim())}” anyway</button>`
                       : ''
@@ -310,7 +310,7 @@ export function initNexaApp() {
       <div class="no-print mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-400/[0.06] p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wide text-cyan-400">The radar knows this one</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-cyan-400">The Tech Horizon knows this one</p>
             <p class="mt-2 text-sm text-mist">
               This looks like <a href="${esc(match.url)}" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-dotted">${esc(match.name)}</a>,
               placed in <strong class="text-white">${esc(match.ring.toUpperCase())}</strong> on the ${esc(match.industry)} radar.
