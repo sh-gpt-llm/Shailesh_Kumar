@@ -437,12 +437,12 @@ export function initNexaApp() {
     const grid = [0.25, 0.5, 0.75, 1]
       .map(
         (m) =>
-          `<polygon points="${DIMENSIONS.map((_, i) => pt(i, m).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1" />`
+          `<polygon points="${DIMENSIONS.map((_, i) => pt(i, m).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="rgba(20,24,31,.1)" stroke-width="1" />`
       )
       .join('');
     const spokes = DIMENSIONS.map((_, i) => {
       const [x, y] = pt(i, 1);
-      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.1)" />`;
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(20,24,31,.1)" />`;
     }).join('');
     const shape = DIMENSIONS.map((d, i) => pt(i, Math.max(0.04, a.scores[d.id] / 4)).map((n) => n.toFixed(1)).join(',')).join(' ');
     const dots = DIMENSIONS.map((d, i) => {
@@ -452,7 +452,7 @@ export function initNexaApp() {
     const labels = DIMENSIONS.map((d, i) => {
       const [x, y] = pt(i, 1.12);
       const anchor = x > cx + 6 ? 'start' : x < cx - 6 ? 'end' : 'middle';
-      return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9" fill="#9aa4b2">${esc(d.name)}</text>`;
+      return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9" fill="#5f6670">${esc(d.name)}</text>`;
     }).join('');
 
     return `<svg viewBox="0 0 320 250" class="h-auto w-full max-w-[320px]" role="img" aria-label="Scores across the six NEXA dimensions">
