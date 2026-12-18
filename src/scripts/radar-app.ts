@@ -16,12 +16,11 @@ import {
   analysePosition,
 } from './radar/position';
 import type { PositionMap, Stance } from './radar/position';
-import { layoutBlips, RING_BANDS } from './radar/layout';
 import { toCsv, toJson, download } from './radar/export';
 import { ROLE_PATHS, rolePathById } from './radar/roles';
 import type { GeoView, GlobeHandle } from './radar/geo';
-import { mountOrbit } from './radar/orbit';
-import type { OrbitHandle } from './radar/orbit';
+import { mountRiver } from './radar/river';
+import type { RiverHandle } from './radar/river';
 
 // Buttondown newsletter account that receives Radar sign-ups (buttondown.com/<username>).
 const BUTTONDOWN_USERNAME = 'shgptllm';
@@ -35,7 +34,7 @@ const RING_COLOR: Record<Ring, string> = {
 };
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: 'radar', label: 'Radar', hint: 'The quadrant and ring visualisation of every technology' },
+  { id: 'radar', label: 'Radar', hint: 'Tech Horizon: every technology flowing toward adoption' },
   { id: 'list', label: 'List', hint: 'Every technology as one index, grouped by quadrant and ring' },
   { id: 'roadmap', label: 'Roadmap', hint: 'When to act, and what each technology builds on' },
   { id: 'compare', label: 'Compare', hint: 'One technology, seen across all five industries at once' },
@@ -65,7 +64,6 @@ const quadrantCode = (q: QuadrantId) => QUADRANTS.find((x) => x.id === q)?.code 
 const pad2 = (n: number) => n.toString().padStart(2, '0');
 
 const GUIDE_SEEN_KEY = 'vantessence.radar.guide.seen';
-const VIEW_KEY = 'vantessence.radar.view';
 const MOTION_KEY = 'vantessence.radar.motion';
 
 const readPref = (key: string, fallback: string) => {
@@ -87,11 +85,8 @@ export function initRadarApp() {
   const root = document.getElementById('radar-app');
   if (!root) return;
 
-  // Orbit (animated 3D disc) is the default; Flat is the classic chart, kept
-  // for scanning every blip at once and for print.
-  let radarView: 'orbit' | 'flat' = readPref(VIEW_KEY, 'orbit') === 'flat' ? 'flat' : 'orbit';
   let motionOn = readPref(MOTION_KEY, 'on') !== 'off';
-  let orbitHandle: OrbitHandle | null = null;
+  let riverHandle: RiverHandle | null = null;
   // The app re-renders on every state change; the intro plays only when the
   // set of technologies on the chart changes, not when a modal opens.
   let lastRadarKey = '';
@@ -312,103 +307,32 @@ export function initRadarApp() {
 
   function radarTab(ind: IndustryRadar) {
     const items = filteredTech(ind);
-    const size = 660;
-    const cx = size / 2;
-    const cy = size / 2;
-    const R = size / 2 - 26;
-    const blips = layoutBlips(items, cx, cy, R);
-
-    const ringFills = RING_ORDER.map((r, i) => {
-      const [, r1] = RING_BANDS[r];
-      return `<circle cx="${cx}" cy="${cy}" r="${(r1 * R).toFixed(1)}" fill="#ffffff" opacity="${0.05 + (3 - i) * 0.012}" />`;
-    })
-      .reverse()
-      .join('');
-
-    const ringStrokes = RING_ORDER.map((r) => {
-      const [, r1] = RING_BANDS[r];
-      return `<circle cx="${cx}" cy="${cy}" r="${(r1 * R).toFixed(1)}" fill="none" stroke="${RING_COLOR[r]}" stroke-opacity="0.22" />`;
-    }).join('');
-
-    const ringLabels = RING_ORDER.map((r) => {
-      const [r0, r1] = RING_BANDS[r];
-      return `<text x="${cx + ((r0 + r1) / 2) * R}" y="${cy - 6}" text-anchor="middle" class="fill-mist" style="font-size:9px;letter-spacing:1.5px">${ringLabel(r).toUpperCase()}</text>`;
-    }).join('');
-
-    const dots = blips
-      .map(({ tech, x, y }) => {
-        const isPick = ind.editorsPicks.includes(tech.id);
-        const stance = position[tech.id];
-        const stanceColor = stance ? STANCES.find((s) => s.id === stance)?.color : null;
-        const r = isPick ? 12 : 9.5;
-        return `
-          <g data-action="select-tech" data-id="${tech.id}" tabindex="0" role="button"
-             aria-label="${esc(tech.name)} — ${esc(ringLabel(tech.ring))}, ${esc(momentumLabel(tech.momentum))}"
-             class="radar-blip cursor-pointer" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
-            <title>${esc(tech.name)} · ${esc(ringLabel(tech.ring))}</title>
-            ${stanceColor ? `<circle r="${r + 4}" fill="none" stroke="${stanceColor}" stroke-width="2" opacity="0.9" />` : ''}
-            <circle r="${r}" fill="#121727" stroke="${isPick ? '#f59e0b' : RING_COLOR[tech.ring]}" stroke-width="2" />
-            <text text-anchor="middle" dy="3.5" class="pointer-events-none select-none fill-white font-display" style="font-size:${isPick ? 10 : 9}px">${tech.id}</text>
-            ${tech.momentum === 'accelerating' ? `<text x="-13" y="-9" class="pointer-events-none fill-emerald-400" style="font-size:9px">▲</text>` : ''}
-            ${tech.momentum === 'cooling' ? `<text x="-13" y="-9" class="pointer-events-none fill-rose-400" style="font-size:9px">▼</text>` : ''}
-            ${tech.momentum === 'new' ? `<text x="-13" y="-9" class="pointer-events-none fill-cyan-300" style="font-size:9px">◌</text>` : ''}
-          </g>`;
-      })
-      .join('');
-
+    const legend = (swatch: string, text: string) =>
+      `<span class="inline-flex items-center gap-1.5">${swatch}<span>${text}</span></span>`;
     return `
-      <div class="grid gap-8 lg:grid-cols-[1fr_270px]">
-        <div class="glass rounded-3xl p-4 sm:p-7">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 no-print">
-            <div class="inline-flex rounded-full border border-white/10 bg-white/5 p-1 text-xs" role="group" aria-label="Radar view">
-              <button data-action="radar-view" data-view="orbit" aria-pressed="${radarView === 'orbit'}" class="rounded-full px-3 py-1 transition ${radarView === 'orbit' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Orbit</button>
-              <button data-action="radar-view" data-view="flat" aria-pressed="${radarView === 'flat'}" class="rounded-full px-3 py-1 transition ${radarView === 'flat' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Flat</button>
+      <div class="space-y-6">
+        <div class="glass min-w-0 rounded-3xl p-4 sm:p-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div>
+              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Tech Horizon</p>
+              <p class="mt-1 text-xs text-mist">Every technology is carried by the current from Hold toward Adopt.</p>
             </div>
-            ${
-              radarView === 'orbit'
-                ? `<button data-action="toggle-motion" aria-pressed="${motionOn}" class="rounded-full border border-white/10 px-3 py-1 text-xs text-mist transition hover:bg-white/10 hover:text-white">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>`
-                : ''
-            }
+            <button data-action="toggle-motion" aria-pressed="${motionOn}" class="rounded-full border border-white/10 px-3 py-1 text-xs text-mist transition hover:bg-white/10 hover:text-white">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>
           </div>
-          ${
-            radarView === 'flat'
-              ? `<div class="mb-3 flex items-center justify-between text-xs sm:text-sm">
-            <span class="font-display font-semibold text-white">Q04 <em class="not-italic text-mist">${esc(quadrantName(4))}</em></span>
-            <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(1))}</em> Q01</span>
-          </div>`
-              : ''
-          }
-          ${
-            radarView === 'orbit'
-              ? `<div id="orbit-canvas" class="min-h-[320px]"></div>`
-              : `<svg viewBox="0 0 ${size} ${size}" class="mx-auto w-full max-w-2xl" role="img" aria-label="Technology radar chart">
-            ${ringFills}
-            ${ringStrokes}
-            <line x1="${cx}" y1="4" x2="${cx}" y2="${size - 4}" stroke="#fff" stroke-opacity="0.08" />
-            <line x1="4" y1="${cy}" x2="${size - 4}" y2="${cy}" stroke="#fff" stroke-opacity="0.08" />
-            ${ringLabels}
-            ${dots}
-          </svg>`
-          }
-          ${
-            radarView === 'flat'
-              ? `<div class="mt-3 flex items-center justify-between text-xs sm:text-sm">
-            <span class="font-display font-semibold text-white">Q03 <em class="not-italic text-mist">${esc(quadrantName(3))}</em></span>
-            <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(2))}</em> Q02</span>
-          </div>`
-              : ''
-          }
-          <p class="mt-5 text-center text-xs text-mist">
-            ${items.length} of ${ind.technologies.length} shown ·
-            ${
-              radarView === 'orbit'
-                ? 'taller pillars = faster momentum · drag or use ← → to turn the disc · hover an orb to see what it builds on · click for the brief'
-                : "blips nearer a ring's inner edge are closer to promotion · click or press Enter on a blip for the brief"
-            }
+          <div id="river-canvas" class="min-h-[300px]"></div>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-mist">
+            ${legend('<span class="inline-block h-1.5 w-8 rounded-full" style="background:linear-gradient(90deg,transparent,#34d399)"></span>', 'long wake = moving fast toward adoption')}
+            ${legend('<span class="inline-block h-1.5 w-6 rounded-full" style="background:linear-gradient(90deg,#fb7185,transparent)"></span>', 'wake ahead = drifting back')}
+            ${legend('<span class="text-amber-300">★</span>', "editor's pick")}
+            ${legend('<span class="inline-block h-3 w-3 rounded-full border border-cyan-300"></span>', 'new this edition')}
+          </div>
+          <p class="mt-3 text-center text-xs text-mist">
+            ${items.length} of ${ind.technologies.length} shown · further right within a zone = closer to the next one · hover to see what a technology builds on · click for the brief
           </p>
         </div>
-        <aside class="space-y-3">
-          <h3 class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Editor's picks</h3>
+        <aside>
+          <h3 class="mb-3 font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Editor's picks</h3>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           ${ind.editorsPicks
             .map((id) => ind.technologies.find((t) => t.id === id))
             .filter((t): t is Technology => !!t)
@@ -428,6 +352,7 @@ export function initRadarApp() {
             <p class="mt-1">${Object.keys(position).length} of ${ind.technologies.length} marked.
               <button data-action="tab" data-tab="position" class="text-cyan-300 underline">Open the gap analysis →</button>
             </p>
+          </div>
           </div>
         </aside>
       </div>`;
@@ -1361,9 +1286,9 @@ export function initRadarApp() {
 
     bind();
     if (state.tab === 'geography') void mountGeography(ind);
-    orbitHandle?.destroy();
-    orbitHandle = null;
-    if (state.tab === 'radar' && radarView === 'orbit') mountOrbitView(ind);
+    riverHandle?.destroy();
+    riverHandle = null;
+    if (state.tab === 'radar') mountRiverView(ind);
   }
 
   // The boundary data is ~105KB, so it is only fetched when Geography is opened.
@@ -1384,18 +1309,19 @@ export function initRadarApp() {
     }
   }
 
-  function mountOrbitView(ind: IndustryRadar) {
-    const host = document.getElementById('orbit-canvas');
+  function mountRiverView(ind: IndustryRadar) {
+    const host = document.getElementById('river-canvas');
     if (!host) return;
     const items = filteredTech(ind);
     const key = `${ind.slug}|${items.map((t) => t.id).join(',')}`;
     const intro = key !== lastRadarKey;
     lastRadarKey = key;
-    orbitHandle = mountOrbit(host, {
+    riverHandle = mountRiver(host, {
       items,
       ringColor: RING_COLOR,
       ringLabel: (r) => ringLabel(r),
       quadrantName,
+      quadrantCode,
       picks: ind.editorsPicks,
       stanceColor: (id) => {
         const stance = position[id];
@@ -1588,12 +1514,6 @@ export function initRadarApp() {
         break;
       case 'dismiss-hint':
         markGuideSeen();
-        render();
-        break;
-      case 'radar-view':
-        radarView = el.dataset.view === 'flat' ? 'flat' : 'orbit';
-        writePref(VIEW_KEY, radarView);
-        lastRadarKey = '';
         render();
         break;
       case 'toggle-motion':
