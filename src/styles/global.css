@@ -2,14 +2,64 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-display: "Space Grotesk", "Inter", sans-serif;
-  --font-body: "Inter", sans-serif;
-  --color-ink: #0b0e17;
-  --color-ink-soft: #121727;
-  --color-violet: #7c3aed;
-  --color-cyan: #06b6d4;
-  --color-amber: #f59e0b;
-  --color-mist: #94a3b8;
+  /*
+   * Type: the Aptos family (display = Aptos Serif, body = Aptos, labels = Aptos Mono).
+   * Aptos is a Microsoft font that can't be self-hosted. It is used when the
+   * Adobe Fonts kit is configured (PUBLIC_ADOBE_FONTS_KIT, CSS names "aptos",
+   * "aptos-serif", "aptos-mono") or when the visitor has it installed; otherwise
+   * the close Google Fonts matches from the reference design load instead.
+   */
+  --font-display: "aptos-serif", "Aptos Serif", "Newsreader", Georgia, serif;
+  --font-body: "aptos", "Aptos", "Inter", system-ui, sans-serif;
+  --font-sans: "aptos", "Aptos", "Inter", system-ui, sans-serif;
+  --font-mono: "aptos-mono", "Aptos Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+  /*
+   * Palette: warm paper, deep ink, forest green and muted gold.
+   * The site was written dark-first, so the token names keep their old roles:
+   * "white" is now the foreground ink, "ink" is the paper background and
+   * "ink-soft" is the card surface. Accent shades are re-tuned so the light
+   * shades (once used as text on dark) stay readable on paper.
+   */
+  --color-paper: #f6f3ec;
+  --color-sand: #e4ded0;
+  --color-forest: #1f4d3a;
+  --color-gold: #c9a45c;
+  --color-charcoal: #14181f;
+
+  --color-white: #14181f;
+  --color-ink: #f6f3ec;
+  --color-ink-soft: #ffffff;
+  --color-mist: #5f6670;
+
+  --color-violet: #1f4d3a;
+  --color-violet-200: #163a2b;
+  --color-violet-300: #1a4231;
+  --color-violet-400: #1f4d3a;
+  --color-violet-500: #1f4d3a;
+  --color-violet-600: #2c6650;
+
+  --color-cyan: #2f6b5a;
+  --color-cyan-200: #1d4a3d;
+  --color-cyan-300: #245746;
+  --color-cyan-400: #2f6b5a;
+  --color-cyan-500: #3a7d69;
+
+  --color-amber: #c9a45c;
+  --color-amber-200: #6b5222;
+  --color-amber-300: #7a5e2a;
+  --color-amber-400: #8a6a30;
+  --color-amber-500: #c9a45c;
+
+  --color-emerald-200: #1f5c3a;
+  --color-emerald-300: #256b44;
+  --color-emerald-400: #2e7a4f;
+  --color-rose-200: #7d2626;
+  --color-rose-300: #8f2d2d;
+  --color-rose-400: #a63a3a;
+  --color-rose-500: #b84a4a;
+  --color-slate-200: #2a3038;
+  --color-slate-300: #3d444d;
 }
 
 html {
@@ -17,15 +67,14 @@ html {
 }
 
 body {
-  background-color: var(--color-ink);
-  background-image: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124, 58, 237, 0.14), transparent), linear-gradient(180deg, #0e1220 0%, #0b0e17 40%);
-  color: #eceef5;
+  background-color: var(--color-paper);
+  color: var(--color-charcoal);
   font-family: var(--font-body);
 }
 
 ::selection {
-  background: var(--color-violet);
-  color: white;
+  background: var(--color-forest);
+  color: #ffffff;
 }
 
 .font-display {
@@ -33,15 +82,15 @@ body {
 }
 
 .gradient-text {
-  background-image: linear-gradient(90deg, #a78bfa, #22d3ee 55%, #fbbf24);
+  background-image: linear-gradient(90deg, #1f4d3a, #2f6b5a 55%, #a8843f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(20, 24, 31, 0.1);
   backdrop-filter: blur(14px);
 }
 
@@ -54,7 +103,7 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(120deg, rgba(167, 139, 250, 0.6), rgba(34, 211, 238, 0.4), rgba(251, 191, 36, 0.5));
+  background: linear-gradient(120deg, rgba(31, 77, 58, 0.55), rgba(47, 107, 90, 0.3), rgba(201, 164, 92, 0.6));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -105,7 +154,7 @@ body {
 }
 
 .radar-blip:focus-visible circle {
-  stroke: #fbbf24;
+  stroke: #c9a45c;
   stroke-width: 3;
 }
 
@@ -117,18 +166,38 @@ body {
   background: transparent;
 }
 [data-stop]::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(20, 24, 31, 0.18);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 [data-stop]::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(20, 24, 31, 0.3);
   background-clip: content-box;
 }
 [data-stop] {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-color: rgba(20, 24, 31, 0.22) transparent;
+}
+
+/* Long-form text: the pages ask for prose-invert (written for dark); point its colours at the paper palette. */
+.prose-invert {
+  --tw-prose-invert-body: #3d444d;
+  --tw-prose-invert-headings: #14181f;
+  --tw-prose-invert-lead: #5f6670;
+  --tw-prose-invert-links: #1f4d3a;
+  --tw-prose-invert-bold: #14181f;
+  --tw-prose-invert-counters: #5f6670;
+  --tw-prose-invert-bullets: #a8843f;
+  --tw-prose-invert-hr: rgba(20, 24, 31, 0.12);
+  --tw-prose-invert-quotes: #14181f;
+  --tw-prose-invert-quote-borders: #1f4d3a;
+  --tw-prose-invert-captions: #5f6670;
+  --tw-prose-invert-code: #14181f;
+  --tw-prose-invert-pre-code: #e4e7ec;
+  --tw-prose-invert-pre-bg: #14181f;
+  --tw-prose-invert-th-borders: rgba(20, 24, 31, 0.2);
+  --tw-prose-invert-td-borders: rgba(20, 24, 31, 0.1);
 }
 
 @media print {

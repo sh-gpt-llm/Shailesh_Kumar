@@ -18,7 +18,7 @@ export const PILLARS = [
     question: 'How does an AI idea enter the organisation safely and consistently?',
     outcome: 'Every proposed or discovered use case is captured, classified and routed, with traceability from idea to decision.',
     failure: 'Without it you have a backlog nobody owns, and a shadow estate you cannot measure.',
-    color: '#a78bfa',
+    color: '#4b5d82',
   },
   {
     id: 'accountability',
@@ -26,7 +26,7 @@ export const PILLARS = [
     question: 'Who is answerable when an AI system behaves well — or badly?',
     outcome: 'Named individuals own each system across its life, with evidence, approvals and an escalation path.',
     failure: 'Without it you have owners who do not know what they own, and an hour lost to arguing who may press pause.',
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'responsible',
@@ -34,7 +34,7 @@ export const PILLARS = [
     question: 'Are these systems lawful, trustworthy and aligned with what we claim to value?',
     outcome: 'Risk is mapped and mitigated across validity, safety, fairness, transparency, privacy, oversight and the generative and agentic surfaces.',
     failure: 'Without it you get speed and no trust, which is the most expensive combination available.',
-    color: '#f59e0b',
+    color: '#a8843f',
   },
 ];
 

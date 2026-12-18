@@ -56,7 +56,7 @@ export const ROUTES: { id: RouteId; label: string; meaning: string; sla: string;
     meaning:
       'Reversible, contained and conventional. The domain architect or the team decides and records it. Bringing this to the board costs more than the decision is worth.',
     sla: 'Same week, by the accountable architect',
-    color: '#34d399',
+    color: '#2e7a4f',
   },
   {
     id: 'fast',
@@ -64,7 +64,7 @@ export const ROUTES: { id: RouteId; label: string; meaning: string; sla: string;
     meaning:
       'Material or novel, but not irreversible and not wide-reaching. Reviewed out of cycle by the chair plus the relevant domain architect, and reported to the next full board.',
     sla: '5 working days',
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'full',
@@ -72,7 +72,7 @@ export const ROUTES: { id: RouteId; label: string; meaning: string; sla: string;
     meaning:
       'Irreversible, cross-cutting, or a genuine first for the estate. This is what the board is for. Full paper, pre-read, quorum, minuted decision.',
     sla: 'Next scheduled board, paper 48 hours ahead',
-    color: '#a78bfa',
+    color: '#4b5d82',
   },
 ];
 
@@ -100,7 +100,7 @@ export const ASK_TYPES: {
       'Options considered, including doing nothing',
       'Your recommendation, with the reasoning',
     ],
-    color: '#a78bfa',
+    color: '#4b5d82',
   },
   {
     id: 'consultation',
@@ -114,7 +114,7 @@ export const ASK_TYPES: {
       'What would change your mind',
       'When you intend to commit',
     ],
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'information',
@@ -126,7 +126,7 @@ export const ASK_TYPES: {
       'Which prior decisions or standards this touches',
       'What the board should do differently as a result, if anything',
     ],
-    color: '#f59e0b',
+    color: '#a8843f',
   },
   {
     id: 'awareness',
@@ -263,7 +263,7 @@ export const OUTCOMES: {
     meaning: 'Proceed as presented. The board has no outstanding concerns.',
     next: 'Record the decision and its reasoning. Rarer than most boards pretend.',
     expiry: '12 months, then re-confirm if not yet started',
-    color: '#34d399',
+    color: '#2e7a4f',
   },
   {
     id: 'conditions',
@@ -271,7 +271,7 @@ export const OUTCOMES: {
     meaning: 'Proceed, but specific things must be true by specific dates. The most common healthy outcome.',
     next: 'Every condition gets an owner, a date and a closure evidence requirement. Untracked conditions make this identical to plain approval.',
     expiry: '12 months; conditions tracked to closure independently',
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'rework',
@@ -279,7 +279,7 @@ export const OUTCOMES: {
     meaning: 'The direction may be sound but the submission is not reviewable, or a material concern is unresolved.',
     next: 'State precisely what must change. A return without specifics is a waste of two meetings.',
     expiry: 'Return to a named future board',
-    color: '#f59e0b',
+    color: '#a8843f',
   },
   {
     id: 'deferred',
@@ -287,7 +287,7 @@ export const OUTCOMES: {
     meaning: 'The board cannot responsibly decide with what it has been given.',
     next: 'Name the missing information and who will supply it. Deferral without that is avoidance.',
     expiry: 'Next board, or the fast path if the gap is small',
-    color: '#f59e0b',
+    color: '#a8843f',
   },
   {
     id: 'rejected',

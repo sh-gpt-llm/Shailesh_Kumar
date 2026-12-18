@@ -110,7 +110,7 @@ export function initEarbEngage() {
     const chosen = answers[q.id];
     const pct = Math.round((index / ENGAGE_QUESTIONS.length) * 100);
     const badge = (level: Level) => {
-      if (level === 'unsure') return { text: 'Not sure', color: '#94a3b8' };
+      if (level === 'unsure') return { text: 'Not sure', color: '#5f6670' };
       const m = levelMeta(level);
       return { text: level === 'none' ? 'No engagement' : level === 'single' ? 'Single architect' : 'Review board', color: m.color };
     };
@@ -236,7 +236,7 @@ export function initEarbEngage() {
                 ? `<div class="mt-3 space-y-2.5">
                      ${list
                        .map((t) => {
-                         const c = t.level === 'unsure' ? '#94a3b8' : levelMeta(t.level as Exclude<Level, 'unsure'>).color;
+                         const c = t.level === 'unsure' ? '#5f6670' : levelMeta(t.level as Exclude<Level, 'unsure'>).color;
                          const tag = t.level === 'unsure' ? 'Unsure — raised the level' : t.level === 'board' ? 'Board trigger' : 'Single-architect trigger';
                          return `
                        <div class="rounded-xl border-l-2 bg-white/[0.03] p-4" style="border-color:${c}">

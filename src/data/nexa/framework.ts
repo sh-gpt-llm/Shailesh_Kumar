@@ -146,7 +146,7 @@ export const VERDICTS: Verdict[] = [
     short: 'Proof of concept',
     meaning:
       'The case clears the bar for what is being asked, and the decision is cheap to reverse. Prove it quickly rather than debate it slowly.',
-    color: '#34d399',
+    color: '#2e7a4f',
     nextStep: 'Agree the single question the proof has to answer, and the date it answers it by.',
   },
   {
@@ -155,7 +155,7 @@ export const VERDICTS: Verdict[] = [
     short: 'Pilot',
     meaning:
       'The case is strong, but the commitment is large enough or slow enough that it needs structure — a named sponsor, a scope and an exit.',
-    color: '#22d3ee',
+    color: '#2f6b5a',
     nextStep: 'Write the exit criteria before the start date. Define what failure looks like, in advance.',
   },
   {
@@ -164,7 +164,7 @@ export const VERDICTS: Verdict[] = [
     short: 'Explore',
     meaning:
       'Real potential, but something is not yet true — the gap is thin, the differentiation is unproven, or the timing is wrong. Keep it in view.',
-    color: '#f59e0b',
+    color: '#a8843f',
     nextStep: 'Record the one condition that would change this, and set a date to look again.',
   },
   {
@@ -189,19 +189,19 @@ export const ROUTES: { id: RouteId; label: string; meaning: string; color: strin
     id: 'own',
     label: 'Adopt what you already own',
     meaning: 'Something in your estate already covers this. The work is adoption and enablement, not procurement.',
-    color: '#34d399',
+    color: '#2e7a4f',
   },
   {
     id: 'extend',
     label: 'Extend or build on what you have',
     meaning: 'You are part of the way there. Extending an existing platform will almost always beat introducing a new one.',
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'scout',
     label: 'Worth scouting the market',
     meaning: 'Nothing you run genuinely delivers this. This is the case where looking outside is the right answer.',
-    color: '#a78bfa',
+    color: '#4b5d82',
   },
 ];
 
