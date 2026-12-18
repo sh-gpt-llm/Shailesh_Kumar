@@ -12,7 +12,7 @@ export const LEVELS: { id: Exclude<Level, 'unsure'>; label: string; summary: str
     summary:
       'Local, reversible work on approved technology with no sensitive data and no new integration. Decide it, record it, get on with it.',
     sla: 'Proceed now — record the decision locally',
-    color: '#34d399',
+    color: '#2e7a4f',
   },
   {
     id: 'single',
@@ -20,7 +20,7 @@ export const LEVELS: { id: Exclude<Level, 'unsure'>; label: string; summary: str
     summary:
       'Moderate scope, or something you are genuinely unsure about. A single architect can resolve this without a board, usually inside a week.',
     sla: 'Around 5 working days',
-    color: '#f59e0b',
+    color: '#a8843f',
   },
   {
     id: 'board',
@@ -28,7 +28,7 @@ export const LEVELS: { id: Exclude<Level, 'unsure'>; label: string; summary: str
     summary:
       'Enterprise impact, a standards exception, a significant commitment, or something genuinely new to the estate. This needs the board, a paper and a pre-read.',
     sla: 'Next scheduled board — paper 48 hours ahead',
-    color: '#f43f5e',
+    color: '#a63a3a',
   },
 ];
 

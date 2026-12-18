@@ -171,7 +171,7 @@ export const LANES: { id: Lane; label: string; meaning: string; sla: string; col
     meaning:
       'The screen flagged a practice that may be prohibited outright. This is not a risk rating to be mitigated; it goes to legal review before any further work, and may not proceed at all.',
     sla: 'Immediate — legal review before any build, procurement or pilot',
-    color: '#f43f5e',
+    color: '#a63a3a',
   },
   {
     id: 'high',
@@ -179,14 +179,14 @@ export const LANES: { id: Lane; label: string; meaning: string; sla: string; col
     meaning:
       'Full assessment across every applicable module, plus independent second-line review. If you are the provider, a conformity route applies before this may be placed on the market.',
     sla: 'Scheduled assessment — expect weeks, and plan for it',
-    color: '#f59e0b',
+    color: '#a8843f',
   },
   {
     id: 'standard',
     label: 'Standard lane',
     meaning: 'Full assessment at proportionate depth, with the modules and overlays listed below.',
     sla: 'Typically 10–20 working days',
-    color: '#22d3ee',
+    color: '#2f6b5a',
   },
   {
     id: 'fast',
@@ -194,7 +194,7 @@ export const LANES: { id: Lane; label: string; meaning: string; sla: string; col
     meaning:
       'Attestation-only. Register it, name the owners, confirm the boundaries, proceed. The point of a fast lane is that most AI is genuinely low-risk and should not queue behind the things that are not.',
     sla: 'Under 10 working days',
-    color: '#34d399',
+    color: '#2e7a4f',
   },
 ];
 

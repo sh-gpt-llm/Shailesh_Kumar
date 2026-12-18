@@ -122,10 +122,10 @@ export const ACCOUNTABILITY_CHECKS: AccountabilityCheck[] = [
 ];
 
 export const ACCOUNTABILITY_BANDS = [
-  { min: 90, label: 'Defensible', meaning: 'You could answer a regulator, an auditor or a board in minutes. Keep the attestations current.', color: '#34d399' },
-  { min: 70, label: 'Mostly held', meaning: 'The structure is real but has soft spots. Close them before you need them rather than during an incident.', color: '#22d3ee' },
-  { min: 45, label: 'Thin', meaning: 'Accountability exists on paper and in a few people’s heads. It will not survive a departure or an incident.', color: '#f59e0b' },
-  { min: 0, label: 'Absent', meaning: 'There is no answer to "who is accountable for this". Everything downstream — controls, evidence, approvals — rests on nothing.', color: '#f43f5e' },
+  { min: 90, label: 'Defensible', meaning: 'You could answer a regulator, an auditor or a board in minutes. Keep the attestations current.', color: '#2e7a4f' },
+  { min: 70, label: 'Mostly held', meaning: 'The structure is real but has soft spots. Close them before you need them rather than during an incident.', color: '#2f6b5a' },
+  { min: 45, label: 'Thin', meaning: 'Accountability exists on paper and in a few people’s heads. It will not survive a departure or an incident.', color: '#a8843f' },
+  { min: 0, label: 'Absent', meaning: 'There is no answer to "who is accountable for this". Everything downstream — controls, evidence, approvals — rests on nothing.', color: '#a63a3a' },
 ];
 
 export const SIXTY_SECOND_TEST =
@@ -142,11 +142,11 @@ export const RAI_LEVELS: { value: number; label: string; meaning: string }[] = [
 ];
 
 export const RAI_BANDS = [
-  { min: 85, level: 5, label: 'Adaptive', meaning: 'Controls are evidenced and measured, and regulatory change is absorbed through configuration rather than programmes.', color: '#34d399' },
-  { min: 65, level: 4, label: 'Measured', meaning: 'Controls operate consistently and are measured. The remaining gaps are usually agentic systems and third-party model change.', color: '#22d3ee' },
-  { min: 45, level: 3, label: 'Operating', meaning: 'Expectations are defined and mostly followed. Still reactive to regulatory change, and weak on discovering what never came through intake.', color: '#a78bfa' },
-  { min: 25, level: 2, label: 'Documented', meaning: 'Policy exists; practice depends on individuals remembering. It degrades the moment they are busy.', color: '#f59e0b' },
-  { min: 0, level: 1, label: 'Ad hoc', meaning: 'Decisions are made case by case by whoever is in the room. There is no reliable answer to how many AI systems you run.', color: '#f43f5e' },
+  { min: 85, level: 5, label: 'Adaptive', meaning: 'Controls are evidenced and measured, and regulatory change is absorbed through configuration rather than programmes.', color: '#2e7a4f' },
+  { min: 65, level: 4, label: 'Measured', meaning: 'Controls operate consistently and are measured. The remaining gaps are usually agentic systems and third-party model change.', color: '#2f6b5a' },
+  { min: 45, level: 3, label: 'Operating', meaning: 'Expectations are defined and mostly followed. Still reactive to regulatory change, and weak on discovering what never came through intake.', color: '#4b5d82' },
+  { min: 25, level: 2, label: 'Documented', meaning: 'Policy exists; practice depends on individuals remembering. It degrades the moment they are busy.', color: '#a8843f' },
+  { min: 0, level: 1, label: 'Ad hoc', meaning: 'Decisions are made case by case by whoever is in the room. There is no reliable answer to how many AI systems you run.', color: '#a63a3a' },
 ];
 
 export const RAI_THEME_IDS = CONTROL_THEMES.map((t) => t.id);

@@ -3,9 +3,9 @@ import type { IndustryRadar, Ring, Technology } from '../../data/radar/types';
 export type Stance = 'using' | 'piloting' | 'evaluating';
 
 export const STANCES: { id: Stance; label: string; code: string; color: string }[] = [
-  { id: 'using', label: 'Using in production', code: 'u', color: '#34d399' },
-  { id: 'piloting', label: 'Piloting', code: 'p', color: '#22d3ee' },
-  { id: 'evaluating', label: 'Evaluating', code: 'e', color: '#fbbf24' },
+  { id: 'using', label: 'Using in production', code: 'u', color: '#2e7a4f' },
+  { id: 'piloting', label: 'Piloting', code: 'p', color: '#2f6b5a' },
+  { id: 'evaluating', label: 'Evaluating', code: 'e', color: '#a8843f' },
 ];
 
 export type PositionMap = Record<number, Stance>;

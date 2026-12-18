@@ -26,9 +26,9 @@ const BUTTONDOWN_USERNAME = 'shgptllm';
 
 const RING_ORDER: Ring[] = ['adopt', 'trial', 'assess', 'hold'];
 const RING_COLOR: Record<Ring, string> = {
-  adopt: '#7c3aed',
-  trial: '#06b6d4',
-  assess: '#f59e0b',
+  adopt: '#1f4d3a',
+  trial: '#3a7d69',
+  assess: '#c9a45c',
   hold: '#64748b',
 };
 
@@ -548,7 +548,7 @@ export function initRadarApp() {
 
   function positionTab(ind: IndustryRadar) {
     const gap = analysePosition(ind, position);
-    const scoreColor = gap.readinessScore >= 70 ? '#34d399' : gap.readinessScore >= 40 ? '#fbbf24' : '#f87171';
+    const scoreColor = gap.readinessScore >= 70 ? '#2e7a4f' : gap.readinessScore >= 40 ? '#a8843f' : '#a63a3a';
 
     const groupList = (title: string, note: string, items: Technology[], color: string) =>
       items.length
@@ -592,10 +592,10 @@ export function initRadarApp() {
             <p class="font-display text-base font-semibold text-white">Verdict</p>
             <p class="mt-2 text-sm leading-relaxed text-mist">${esc(gap.verdict)}</p>
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
-              ${groupList('Adopt-ring gaps', 'Proven and low-risk, but not yet in production for you. Fastest returns available.', gap.adoptGaps, '#a78bfa')}
-              ${groupList('Hold-ring risks', 'You are running things this edition advises caution on.', gap.holdRisks, '#f87171')}
-              ${groupList('Ahead of the curve', 'In production for you while the wider market is still assessing.', gap.aheadOfCurve, '#34d399')}
-              ${groupList('Suggested next moves', 'Trial-ring technologies you have not yet picked up.', gap.nextMoves, '#22d3ee')}
+              ${groupList('Adopt-ring gaps', 'Proven and low-risk, but not yet in production for you. Fastest returns available.', gap.adoptGaps, '#4b5d82')}
+              ${groupList('Hold-ring risks', 'You are running things this edition advises caution on.', gap.holdRisks, '#a63a3a')}
+              ${groupList('Ahead of the curve', 'In production for you while the wider market is still assessing.', gap.aheadOfCurve, '#2e7a4f')}
+              ${groupList('Suggested next moves', 'Trial-ring technologies you have not yet picked up.', gap.nextMoves, '#2f6b5a')}
             </div>
           </div>
         </div>
@@ -620,7 +620,7 @@ export function initRadarApp() {
                         (s) => `
                         <button data-action="set-stance" data-id="${t.id}" data-stance="${s.id}" title="${esc(s.label)}"
                           class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition"
-                          style="${position[t.id] === s.id ? `background:${s.color};color:#0b0e17` : 'background:rgba(255,255,255,0.06);color:#94a3b8'}">${esc(s.label.split(' ')[0])}</button>`
+                          style="${position[t.id] === s.id ? `background:${s.color};color:#ffffff` : 'background:rgba(20,24,31,0.06);color:#5f6670'}">${esc(s.label.split(' ')[0])}</button>`
                       ).join('')}
                       ${position[t.id] ? `<button data-action="set-stance" data-id="${t.id}" data-stance="" aria-label="Clear" class="rounded-lg bg-white/5 px-2 py-1 text-[11px] text-mist">✕</button>` : ''}
                     </div>
@@ -770,7 +770,7 @@ export function initRadarApp() {
             </div>
             <div class="mt-4 flex items-center gap-2 text-[10px] text-mist">
               <span>Less</span>
-              <span class="h-1.5 flex-1 rounded-full" style="background:linear-gradient(90deg,#94a3b8,#22d3ee,#7c3aed)"></span>
+              <span class="h-1.5 flex-1 rounded-full" style="background:linear-gradient(90deg,#5f6670,#3a7d69,#1f4d3a)"></span>
               <span>More</span>
             </div>
           </aside>
@@ -938,12 +938,12 @@ export function initRadarApp() {
           <span class="text-xs text-mist">Published ${esc(ind.edition.published)}</span>
         </div>
         <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          ${column('New this edition', '#22d3ee', fresh, 'Nothing new.')}
-          ${column('Accelerating', '#34d399', accelerating, 'No accelerating entries.')}
-          ${column('Cooling', '#f87171', cooling, 'Nothing cooling.')}
+          ${column('New this edition', '#2f6b5a', fresh, 'Nothing new.')}
+          ${column('Accelerating', '#2e7a4f', accelerating, 'No accelerating entries.')}
+          ${column('Cooling', '#a63a3a', cooling, 'Nothing cooling.')}
           ${column(
             'Moved ring',
-            '#a78bfa',
+            '#4b5d82',
             moved,
             ind.edition.baseline
               ? 'This is the baseline edition — ring movement is tracked from the next release onward.'
@@ -1188,7 +1188,7 @@ export function initRadarApp() {
               ${STANCES.map(
                 (s) => `
                 <button data-action="set-stance" data-id="${t.id}" data-stance="${s.id}" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-                  style="${stance === s.id ? `background:${s.color};color:#0b0e17` : 'background:rgba(255,255,255,0.06);color:#94a3b8'}">${esc(s.label)}</button>`
+                  style="${stance === s.id ? `background:${s.color};color:#ffffff` : 'background:rgba(20,24,31,0.06);color:#5f6670'}">${esc(s.label)}</button>`
               ).join('')}
               ${stance ? `<button data-action="set-stance" data-id="${t.id}" data-stance="" class="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-mist">Clear</button>` : ''}
             </div>
@@ -1328,7 +1328,7 @@ export function initRadarApp() {
   function highlightGeoRow(place: string | null) {
     document.querySelectorAll<HTMLElement>('[data-geo-row]').forEach((row) => {
       const match = place !== null && row.dataset.geoRow === place;
-      row.style.background = match ? 'rgba(255,255,255,0.1)' : '';
+      row.style.background = match ? 'rgba(20,24,31,0.06)' : '';
     });
   }
 

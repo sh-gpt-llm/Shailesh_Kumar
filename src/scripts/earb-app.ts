@@ -400,7 +400,7 @@ export function initEarbApp() {
                      <ul class="mt-3 space-y-2">
                        ${flags
                          .map((f) => {
-                           const c = f.severity === 'challenge' ? '#f43f5e' : f.severity === 'caution' ? '#f59e0b' : '#34d399';
+                           const c = f.severity === 'challenge' ? '#a63a3a' : f.severity === 'caution' ? '#a8843f' : '#2e7a4f';
                            return `
                          <li class="rounded-xl border border-white/10 p-3.5">
                            <p class="text-sm font-medium text-white">
