@@ -1520,6 +1520,24 @@ export function initRadarApp() {
 
   /* ------------------------------------------------------- newsletter signup */
 
+  // Webmail inbox for common providers, so a new subscriber can confirm in one click.
+  // Gmail opens a search for the Buttondown email (it can land in Promotions or Spam).
+  function inboxLinkFor(email: string): { name: string; url: string } | null {
+    const domain = email.split('@')[1]?.trim().toLowerCase() || '';
+    const providers: Array<[string[], string, string]> = [
+      [['gmail.com', 'googlemail.com'], 'Gmail', 'https://mail.google.com/mail/u/0/#search/buttondown+in%3Aanywhere'],
+      [['outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'outlook.in', 'hotmail.co.uk', 'live.in'], 'Outlook', 'https://outlook.live.com/mail/0/inbox'],
+      [['yahoo.com', 'yahoo.co.in', 'yahoo.co.uk', 'ymail.com', 'rocketmail.com'], 'Yahoo Mail', 'https://mail.yahoo.com/'],
+      [['icloud.com', 'me.com', 'mac.com'], 'iCloud Mail', 'https://www.icloud.com/mail'],
+      [['proton.me', 'protonmail.com', 'pm.me'], 'Proton Mail', 'https://mail.proton.me/'],
+      [['zoho.com', 'zohomail.com', 'zohomail.in'], 'Zoho Mail', 'https://mail.zoho.com/'],
+      [['aol.com'], 'AOL Mail', 'https://mail.aol.com/'],
+      [['rediffmail.com'], 'Rediffmail', 'https://mail.rediff.com/'],
+    ];
+    for (const [domains, name, url] of providers) if (domains.includes(domain)) return { name, url };
+    return null;
+  }
+
   // Submits the Radar signup in the page via /api/subscribe (Vercel function → Buttondown).
   // If that endpoint is unavailable, falls back to Buttondown's own hosted form.
   document.addEventListener('submit', async (ev) => {
@@ -1539,8 +1557,12 @@ export function initRadarApp() {
       });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        form.innerHTML = `<p class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-white">
-          Almost done — check your inbox and click the confirmation link to start receiving the radar.</p>`;
+        const inbox = inboxLinkFor(String(data.get('email') || ''));
+        form.innerHTML = `<div class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-white">
+          <p>Almost done — check your inbox and click the confirmation link to start receiving the radar.</p>
+          ${inbox ? `<a href="${inbox.url}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:opacity-90">Open ${inbox.name} →</a>` : ''}
+          <p class="mt-2 text-xs text-mist">Can’t see it? Check your spam or promotions folder.</p>
+        </div>`;
         return;
       }
       if (out.error === 'invalid_email') {
