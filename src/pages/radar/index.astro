@@ -87,13 +87,6 @@ const schema = [
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </Fragment>
 
-  {/* Netlify detects forms in the static build output; the live form is rendered client-side. */}
-  <form name="radar-subscribe" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="hidden" name="form-name" value="radar-subscribe" />
-    <input type="email" name="email" />
-    <input name="bot-field" />
-  </form>
-
   {/*
     Rendered at build time so crawlers and AI assistants can read the whole radar
     without executing JavaScript. The interactive app replaces this on mount.

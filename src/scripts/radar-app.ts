@@ -21,6 +21,9 @@ import { toCsv, toJson, download } from './radar/export';
 import { ROLE_PATHS, rolePathById } from './radar/roles';
 import type { GeoView, GlobeHandle } from './radar/geo';
 
+// Buttondown newsletter account that receives Radar sign-ups (buttondown.com/<username>).
+const BUTTONDOWN_USERNAME = 'shgptllm';
+
 const RING_ORDER: Ring[] = ['adopt', 'trial', 'assess', 'hold'];
 const RING_COLOR: Record<Ring, string> = {
   adopt: '#7c3aed',
@@ -1029,9 +1032,9 @@ export function initRadarApp() {
                 Each edition re-scores every technology and tracks what moved. No spam, no sharing your address — just the radar.
               </p>
             </div>
-            <form name="radar-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="flex flex-col gap-2">
-              <input type="hidden" name="form-name" value="radar-subscribe" />
-              <p class="hidden"><label>Leave this empty: <input name="bot-field" /></label></p>
+            <form action="https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}" method="post" target="_blank" class="flex flex-col gap-2">
+              <input type="hidden" name="embed" value="1" />
+              <input type="hidden" name="tag" value="radar" />
               <label class="sr-only" for="subscribe-email">Email address</label>
               <input id="subscribe-email" type="email" name="email" required placeholder="you@company.com"
                 class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-mist/60 focus:border-violet-400 focus:outline-none" />
