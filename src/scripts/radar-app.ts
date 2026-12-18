@@ -19,8 +19,8 @@ import type { PositionMap, Stance } from './radar/position';
 import { toCsv, toJson, download } from './radar/export';
 import { ROLE_PATHS, rolePathById } from './radar/roles';
 import type { GeoView, GlobeHandle } from './radar/geo';
-import { mountRiver } from './radar/river';
-import type { RiverHandle } from './radar/river';
+import { mountCosmos } from './radar/cosmos';
+import type { CosmosHandle } from './radar/cosmos';
 
 // Buttondown newsletter account that receives Radar sign-ups (buttondown.com/<username>).
 const BUTTONDOWN_USERNAME = 'shgptllm';
@@ -34,7 +34,7 @@ const RING_COLOR: Record<Ring, string> = {
 };
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: 'radar', label: 'Radar', hint: 'Tech Horizon: every technology flowing toward adoption' },
+  { id: 'radar', label: 'Radar', hint: 'Tech Cosmos: every technology as a star in its nebula' },
   { id: 'list', label: 'List', hint: 'Every technology as one index, grouped by quadrant and ring' },
   { id: 'roadmap', label: 'Roadmap', hint: 'When to act, and what each technology builds on' },
   { id: 'compare', label: 'Compare', hint: 'One technology, seen across all five industries at once' },
@@ -65,6 +65,7 @@ const pad2 = (n: number) => n.toString().padStart(2, '0');
 
 const GUIDE_SEEN_KEY = 'vantessence.radar.guide.seen';
 const MOTION_KEY = 'vantessence.radar.motion';
+const NAMES_KEY = 'vantessence.radar.names';
 
 const readPref = (key: string, fallback: string) => {
   try {
@@ -86,7 +87,8 @@ export function initRadarApp() {
   if (!root) return;
 
   let motionOn = readPref(MOTION_KEY, 'on') !== 'off';
-  let riverHandle: RiverHandle | null = null;
+  let showNames = readPref(NAMES_KEY, 'on') !== 'off';
+  let cosmosHandle: CosmosHandle | null = null;
   // The app re-renders on every state change; the intro plays only when the
   // set of technologies on the chart changes, not when a modal opens.
   let lastRadarKey = '';
@@ -307,27 +309,37 @@ export function initRadarApp() {
 
   function radarTab(ind: IndustryRadar) {
     const items = filteredTech(ind);
+    const starIcon = (c: string, size: number) =>
+      `<span class="inline-block rounded-full" style="width:${size}px;height:${size}px;background:radial-gradient(circle,#fff 0 25%,${c} 45%,transparent 72%);box-shadow:0 0 ${size}px ${c}"></span>`;
     const legend = (swatch: string, text: string) =>
-      `<span class="inline-flex items-center gap-1.5">${swatch}<span>${text}</span></span>`;
+      `<span class="inline-flex items-center gap-2">${swatch}<span>${text}</span></span>`;
+    const pill = 'rounded-full border border-white/10 px-3 py-1 text-xs text-mist transition hover:bg-white/10 hover:text-white';
     return `
       <div class="space-y-6">
-        <div class="glass min-w-0 rounded-3xl p-4 sm:p-7">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="glass min-w-0 rounded-3xl p-3 sm:p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1 no-print">
             <div>
-              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-mist">Tech Horizon</p>
-              <p class="mt-1 text-xs text-mist">Every technology is carried by the current from Hold toward Adopt.</p>
+              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Cosmos</p>
+              <p class="mt-1 text-xs text-mist">Four nebulae, one per quadrant. The brighter the star and the nearer the heart, the closer to adoption.</p>
             </div>
-            <button data-action="toggle-motion" aria-pressed="${motionOn}" class="rounded-full border border-white/10 px-3 py-1 text-xs text-mist transition hover:bg-white/10 hover:text-white">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>
+            <div class="flex gap-2">
+              <button data-action="toggle-names" aria-pressed="${showNames}" class="${pill}">${showNames ? 'Hide names' : 'Show names'}</button>
+              <button data-action="toggle-motion" aria-pressed="${motionOn}" class="${pill}">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>
+            </div>
           </div>
-          <div id="river-canvas" class="min-h-[300px]"></div>
-          <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-mist">
-            ${legend('<span class="inline-block h-1.5 w-8 rounded-full" style="background:linear-gradient(90deg,transparent,#34d399)"></span>', 'long wake = moving fast toward adoption')}
-            ${legend('<span class="inline-block h-1.5 w-6 rounded-full" style="background:linear-gradient(90deg,#fb7185,transparent)"></span>', 'wake ahead = drifting back')}
-            ${legend('<span class="text-amber-300">★</span>', "editor's pick")}
-            ${legend('<span class="inline-block h-3 w-3 rounded-full border border-cyan-300"></span>', 'new this edition')}
+          <div id="cosmos-canvas" class="min-h-[300px]"></div>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-mist">
+            ${legend(starIcon('#dbeafe', 16), '<strong class="text-white">Adopt</strong> blazing white')}
+            ${legend(starIcon('#67e8f9', 13), '<strong class="text-white">Trial</strong> cyan')}
+            ${legend(starIcon('#fbbf24', 11), '<strong class="text-white">Assess</strong> amber')}
+            ${legend(starIcon('#f87171', 9), '<strong class="text-white">Hold</strong> faint red')}
+            ${legend('<span class="inline-block h-1 w-7 rounded-full" style="background:linear-gradient(90deg,#8cffd2,transparent)"></span>', 'comet tail = accelerating')}
+            ${legend('<span class="inline-block h-1 w-5 rounded-full" style="background:linear-gradient(90deg,#ff788c,transparent)"></span>', 'red tail = cooling')}
+            ${legend('<span class="inline-block h-3 w-3 rounded-full border border-cyan-300"></span>', 'nova = new')}
+            ${legend('<span class="text-amber-300">✦</span>', "editor's pick")}
           </div>
           <p class="mt-3 text-center text-xs text-mist">
-            ${items.length} of ${ind.technologies.length} shown · further right within a zone = closer to the next one · hover to see what a technology builds on · click for the brief
+            ${items.length} of ${ind.technologies.length} shown · move across the sky for depth · hover a star to see what it builds on · click for the brief
           </p>
         </div>
         <aside>
@@ -1286,9 +1298,9 @@ export function initRadarApp() {
 
     bind();
     if (state.tab === 'geography') void mountGeography(ind);
-    riverHandle?.destroy();
-    riverHandle = null;
-    if (state.tab === 'radar') mountRiverView(ind);
+    cosmosHandle?.destroy();
+    cosmosHandle = null;
+    if (state.tab === 'radar') mountCosmosView(ind);
   }
 
   // The boundary data is ~105KB, so it is only fetched when Geography is opened.
@@ -1309,16 +1321,15 @@ export function initRadarApp() {
     }
   }
 
-  function mountRiverView(ind: IndustryRadar) {
-    const host = document.getElementById('river-canvas');
+  function mountCosmosView(ind: IndustryRadar) {
+    const host = document.getElementById('cosmos-canvas');
     if (!host) return;
     const items = filteredTech(ind);
     const key = `${ind.slug}|${items.map((t) => t.id).join(',')}`;
     const intro = key !== lastRadarKey;
     lastRadarKey = key;
-    riverHandle = mountRiver(host, {
+    cosmosHandle = mountCosmos(host, {
       items,
-      ringColor: RING_COLOR,
       ringLabel: (r) => ringLabel(r),
       quadrantName,
       quadrantCode,
@@ -1329,6 +1340,7 @@ export function initRadarApp() {
       },
       motion: motionOn,
       intro,
+      showNames,
       onSelect: (id) => setState({ selectedId: id }),
     });
   }
@@ -1514,6 +1526,11 @@ export function initRadarApp() {
         break;
       case 'dismiss-hint':
         markGuideSeen();
+        render();
+        break;
+      case 'toggle-names':
+        showNames = !showNames;
+        writePref(NAMES_KEY, showNames ? 'on' : 'off');
         render();
         break;
       case 'toggle-motion':

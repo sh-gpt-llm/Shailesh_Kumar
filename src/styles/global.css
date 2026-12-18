@@ -170,81 +170,13 @@ body {
     break-inside: avoid;
   }
 }
-/* ------------------------------------------------ radar: tech horizon river */
+/* ------------------------------------------------------ radar: tech cosmos */
 
-@keyframes river-flow {
-  to { stroke-dashoffset: -260; }
-}
-.river-current {
-  stroke-dasharray: 90 40 20 40 70 0;
-  animation: river-flow var(--dur, 9s) linear infinite;
-}
-
-@keyframes river-shore {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-.river-shore {
-  animation: river-shore 4s ease-in-out infinite;
-}
-
-@keyframes river-wake {
-  0%, 100% { opacity: 0.65; transform: scaleX(0.9); }
-  50% { opacity: 1; transform: scaleX(1.08); }
-}
-.river-wake {
-  transform-box: fill-box;
-  transform-origin: right center;
-  animation: river-wake 1.6s ease-in-out infinite;
-}
-
-@keyframes river-new {
-  0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(1.9); opacity: 0; }
-}
-.river-new {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: river-new 2s ease-out infinite;
-}
-
-@keyframes river-link {
-  to { stroke-dashoffset: -16; }
-}
-.river-link {
-  stroke-dasharray: 4 4;
-  animation: river-link 0.8s linear infinite;
-}
-
-.river-stone {
-  cursor: pointer;
+.cosmos-star {
+  background: transparent;
   outline: none;
-  transition: filter 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
 }
-.river-focus .river-stone:not(.is-related) {
-  filter: saturate(0.2) brightness(0.5);
-}
-.river-stone.is-related .river-label {
-  fill: #fff;
-  font-weight: 600;
-}
-.river-stone:focus-visible circle:last-of-type {
-  stroke: #fbbf24;
-}
-
-.river-paused .river-current,
-.river-paused .river-shore,
-.river-paused .river-wake,
-.river-paused .river-new {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .river-current,
-  .river-shore,
-  .river-wake,
-  .river-new,
-  .river-link {
-    animation: none;
-  }
+.cosmos-star:focus-visible {
+  box-shadow: 0 0 0 2px #fbbf24;
 }
