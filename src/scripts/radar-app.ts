@@ -34,7 +34,7 @@ const RING_COLOR: Record<Ring, string> = {
 };
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: 'radar', label: 'Radar', hint: 'Tech Cosmos: every technology as a star in its nebula' },
+  { id: 'radar', label: 'Radar', hint: 'Tech Sky: every technology as a star in its quadrant' },
   { id: 'list', label: 'List', hint: 'Every technology as one index, grouped by quadrant and ring' },
   { id: 'roadmap', label: 'Roadmap', hint: 'When to act, and what each technology builds on' },
   { id: 'compare', label: 'Compare', hint: 'One technology, seen across all five industries at once' },
@@ -319,8 +319,8 @@ export function initRadarApp() {
         <div class="glass min-w-0 rounded-3xl p-3 sm:p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1 no-print">
             <div>
-              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Cosmos</p>
-              <p class="mt-1 text-xs text-mist">Four nebulae, one per quadrant. The brighter the star and the nearer the heart, the closer to adoption.</p>
+              <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Sky</p>
+              <p class="mt-1 text-xs text-mist">One region per quadrant. Bigger, brighter stars near the centre are closer to adoption.</p>
             </div>
             <div class="flex gap-2">
               <button data-action="toggle-names" aria-pressed="${showNames}" class="${pill}">${showNames ? 'Hide names' : 'Show names'}</button>
@@ -329,17 +329,17 @@ export function initRadarApp() {
           </div>
           <div id="cosmos-canvas" class="min-h-[300px]"></div>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-mist">
-            ${legend(starIcon('#dbeafe', 16), '<strong class="text-white">Adopt</strong> blazing white')}
-            ${legend(starIcon('#67e8f9', 13), '<strong class="text-white">Trial</strong> cyan')}
-            ${legend(starIcon('#fbbf24', 11), '<strong class="text-white">Assess</strong> amber')}
-            ${legend(starIcon('#f87171', 9), '<strong class="text-white">Hold</strong> faint red')}
-            ${legend('<span class="inline-block h-1 w-7 rounded-full" style="background:linear-gradient(90deg,#8cffd2,transparent)"></span>', 'comet tail = accelerating')}
-            ${legend('<span class="inline-block h-1 w-5 rounded-full" style="background:linear-gradient(90deg,#ff788c,transparent)"></span>', 'red tail = cooling')}
-            ${legend('<span class="inline-block h-3 w-3 rounded-full border border-cyan-300"></span>', 'nova = new')}
-            ${legend('<span class="text-amber-300">✦</span>', "editor's pick")}
+            ${legend(starIcon('#f0f5ff', 12), '<strong class="text-white">Adopt</strong>')}
+            ${legend(starIcon('#7dd3fc', 10), '<strong class="text-white">Trial</strong>')}
+            ${legend(starIcon('#fcd34d', 8), '<strong class="text-white">Assess</strong>')}
+            ${legend(starIcon('#f87171', 6), '<strong class="text-white">Hold</strong>')}
+            ${legend('<span class="text-emerald-400">▲</span>', 'accelerating')}
+            ${legend('<span class="text-rose-400">▼</span>', 'cooling')}
+            ${legend('<span class="text-cyan-300">●</span>', 'new')}
+            ${legend('<span class="text-amber-300">★</span>', "editor's pick")}
           </div>
           <p class="mt-3 text-center text-xs text-mist">
-            ${items.length} of ${ind.technologies.length} shown · move across the sky for depth · hover a star to see what it builds on · click for the brief
+            ${items.length} of ${ind.technologies.length} shown · hover a star to see what it builds on · click for the brief
           </p>
         </div>
         <aside>
