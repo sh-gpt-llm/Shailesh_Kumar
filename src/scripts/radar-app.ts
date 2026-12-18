@@ -1032,13 +1032,15 @@ export function initRadarApp() {
                 Each edition re-scores every technology and tracks what moved. No spam, no sharing your address — just the radar.
               </p>
             </div>
-            <form action="https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}" method="post" target="_blank" class="flex flex-col gap-2">
+            <form data-subscribe action="https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}" method="post" target="_blank" class="flex flex-col gap-2">
               <input type="hidden" name="embed" value="1" />
               <input type="hidden" name="tag" value="radar" />
+              <p class="hidden" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
               <label class="sr-only" for="subscribe-email">Email address</label>
               <input id="subscribe-email" type="email" name="email" required placeholder="you@company.com"
                 class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-mist/60 focus:border-violet-400 focus:outline-none" />
-              <button type="submit" class="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-4 py-2.5 text-sm font-semibold text-ink">Notify me</button>
+              <button type="submit" class="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-4 py-2.5 text-sm font-semibold text-ink disabled:opacity-60">Notify me</button>
+              <p data-subscribe-status class="text-xs text-mist" role="status" aria-live="polite"></p>
             </form>
           </div>
         </div>
@@ -1515,6 +1517,42 @@ export function initRadarApp() {
       () => flash('Copy failed — your browser blocked clipboard access')
     );
   }
+
+  /* ------------------------------------------------------- newsletter signup */
+
+  // Submits the Radar signup in the page via /api/subscribe (Vercel function → Buttondown).
+  // If that endpoint is unavailable, falls back to Buttondown's own hosted form.
+  document.addEventListener('submit', async (ev) => {
+    const form = (ev.target as HTMLElement).closest('form[data-subscribe]') as HTMLFormElement | null;
+    if (!form) return;
+    ev.preventDefault();
+    const status = form.querySelector('[data-subscribe-status]') as HTMLElement | null;
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    const data = new FormData(form);
+    if (button) button.disabled = true;
+    if (status) status.textContent = 'Subscribing…';
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: data.get('email'), company: data.get('company') }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        form.innerHTML = `<p class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-white">
+          Almost done — check your inbox and click the confirmation link to start receiving the radar.</p>`;
+        return;
+      }
+      if (out.error === 'invalid_email') {
+        if (status) status.textContent = 'That email address doesn’t look right. Please check it and try again.';
+        if (button) button.disabled = false;
+        return;
+      }
+      form.submit();
+    } catch {
+      form.submit();
+    }
+  });
 
   /* ------------------------------------------------------- global shortcuts */
 
