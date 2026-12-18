@@ -21,6 +21,7 @@ import { ROLE_PATHS, rolePathById } from './radar/roles';
 import type { GeoView, GlobeHandle } from './radar/geo';
 import { mountCosmos } from './radar/cosmos';
 import type { CosmosHandle } from './radar/cosmos';
+import { layoutBlips, RING_BANDS } from './radar/layout';
 
 // Buttondown newsletter account that receives Radar sign-ups (buttondown.com/<username>).
 const BUTTONDOWN_USERNAME = 'shgptllm';
@@ -66,6 +67,7 @@ const pad2 = (n: number) => n.toString().padStart(2, '0');
 const GUIDE_SEEN_KEY = 'vantessence.radar.guide.seen';
 const MOTION_KEY = 'vantessence.radar.motion';
 const NAMES_KEY = 'vantessence.radar.names';
+const VIEW_KEY = 'vantessence.radar.view';
 
 const readPref = (key: string, fallback: string) => {
   try {
@@ -89,6 +91,7 @@ export function initRadarApp() {
   let motionOn = readPref(MOTION_KEY, 'on') !== 'off';
   let showNames = readPref(NAMES_KEY, 'on') !== 'off';
   let cosmosHandle: CosmosHandle | null = null;
+  let skyView: 'sky' | 'classic' = readPref(VIEW_KEY, 'sky') === 'classic' ? 'classic' : 'sky';
   // The app re-renders on every state change; the intro plays only when the
   // set of technologies on the chart changes, not when a modal opens.
   let lastRadarKey = '';
@@ -307,6 +310,72 @@ export function initRadarApp() {
 
   /* -------------------------------------------------------------- radar tab */
 
+  // The original circular chart, kept as the "Classic" view.
+  function classicChart(ind: IndustryRadar, items: Technology[]) {
+    const size = 660;
+    const cx = size / 2;
+    const cy = size / 2;
+    const R = size / 2 - 26;
+    const blips = layoutBlips(items, cx, cy, R);
+
+    const ringFills = RING_ORDER.map((r, i) => {
+      const [, r1] = RING_BANDS[r];
+      return `<circle cx="${cx}" cy="${cy}" r="${(r1 * R).toFixed(1)}" fill="#ffffff" opacity="${0.05 + (3 - i) * 0.012}" />`;
+    })
+      .reverse()
+      .join('');
+
+    const ringStrokes = RING_ORDER.map((r) => {
+      const [, r1] = RING_BANDS[r];
+      return `<circle cx="${cx}" cy="${cy}" r="${(r1 * R).toFixed(1)}" fill="none" stroke="${RING_COLOR[r]}" stroke-opacity="0.22" />`;
+    }).join('');
+
+    const ringLabels = RING_ORDER.map((r) => {
+      const [r0, r1] = RING_BANDS[r];
+      return `<text x="${cx + ((r0 + r1) / 2) * R}" y="${cy - 6}" text-anchor="middle" class="fill-mist" style="font-size:9px;letter-spacing:1.5px">${ringLabel(r).toUpperCase()}</text>`;
+    }).join('');
+
+    const dots = blips
+      .map(({ tech, x, y }) => {
+        const isPick = ind.editorsPicks.includes(tech.id);
+        const stance = position[tech.id];
+        const stanceColor = stance ? STANCES.find((s) => s.id === stance)?.color : null;
+        const r = isPick ? 12 : 9.5;
+        return `
+          <g data-action="select-tech" data-id="${tech.id}" tabindex="0" role="button"
+             aria-label="${esc(tech.name)} — ${esc(ringLabel(tech.ring))}, ${esc(momentumLabel(tech.momentum))}"
+             class="radar-blip cursor-pointer" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+            <title>${esc(tech.name)} · ${esc(ringLabel(tech.ring))}</title>
+            ${stanceColor ? `<circle r="${r + 4}" fill="none" stroke="${stanceColor}" stroke-width="2" opacity="0.9" />` : ''}
+            <circle r="${r}" fill="#121727" stroke="${isPick ? '#f59e0b' : RING_COLOR[tech.ring]}" stroke-width="2" />
+            <text text-anchor="middle" dy="3.5" class="pointer-events-none select-none font-display" style="fill:#ffffff;font-size:${isPick ? 10 : 9}px">${tech.id}</text>
+            ${tech.momentum === 'accelerating' ? `<text x="-13" y="-9" class="pointer-events-none fill-emerald-400" style="font-size:9px">▲</text>` : ''}
+            ${tech.momentum === 'cooling' ? `<text x="-13" y="-9" class="pointer-events-none fill-rose-400" style="font-size:9px">▼</text>` : ''}
+            ${tech.momentum === 'new' ? `<text x="-13" y="-9" class="pointer-events-none fill-cyan-300" style="font-size:9px">◌</text>` : ''}
+          </g>`;
+      })
+      .join('');
+
+    return `
+          <div class="mb-3 flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-display font-semibold text-white">Q04 <em class="not-italic text-mist">${esc(quadrantName(4))}</em></span>
+            <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(1))}</em> Q01</span>
+          </div>
+          <svg viewBox="0 0 ${size} ${size}" class="mx-auto w-full max-w-2xl" role="img" aria-label="Technology radar chart">
+            ${ringFills}
+            ${ringStrokes}
+            <line x1="${cx}" y1="4" x2="${cx}" y2="${size - 4}" stroke="currentColor" stroke-opacity="0.12" />
+            <line x1="4" y1="${cy}" x2="${size - 4}" y2="${cy}" stroke="currentColor" stroke-opacity="0.12" />
+            ${ringLabels}
+            ${dots}
+          </svg>
+          <div class="mt-3 flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-display font-semibold text-white">Q03 <em class="not-italic text-mist">${esc(quadrantName(3))}</em></span>
+            <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(2))}</em> Q02</span>
+          </div>
+`;
+  }
+
   function radarTab(ind: IndustryRadar) {
     const items = filteredTech(ind);
     const starIcon = (c: string, size: number) =>
@@ -320,14 +389,19 @@ export function initRadarApp() {
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1 no-print">
             <div>
               <p class="font-display text-sm font-semibold uppercase tracking-[0.3em] text-white">Tech Horizon</p>
-              <p class="mt-1 text-xs text-mist">One region per quadrant. Bigger, brighter stars near the centre are closer to adoption.</p>
+              <p class="mt-1 text-xs text-mist">${skyView === 'sky' ? 'One region per quadrant. Bigger, brighter stars near the centre are closer to adoption.' : 'The classic chart: four quadrants, four rings from Adopt at the centre to Hold at the edge.'}</p>
             </div>
-            <div class="flex gap-2">
-              <button data-action="toggle-names" aria-pressed="${showNames}" class="${pill}">${showNames ? 'Hide names' : 'Show names'}</button>
-              <button data-action="toggle-motion" aria-pressed="${motionOn}" class="${pill}">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>
+            <div class="flex flex-wrap gap-2">
+              <div class="inline-flex rounded-full border border-white/10 p-0.5 text-xs" role="group" aria-label="Chart style">
+                <button data-action="sky-view" data-view="sky" aria-pressed="${skyView === 'sky'}" class="rounded-full px-3 py-1 transition ${skyView === 'sky' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Sky View</button>
+                <button data-action="sky-view" data-view="classic" aria-pressed="${skyView === 'classic'}" class="rounded-full px-3 py-1 transition ${skyView === 'classic' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Classic</button>
+              </div>
+              ${skyView === 'sky' ? `<button data-action="toggle-names" aria-pressed="${showNames}" class="${pill}">${showNames ? 'Hide names' : 'Show names'}</button>
+              <button data-action="toggle-motion" aria-pressed="${motionOn}" class="${pill}">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>` : ''}
             </div>
           </div>
-          <div id="cosmos-canvas" class="min-h-[300px]"></div>
+          ${skyView === 'sky' ? '<div id="cosmos-canvas" class="min-h-[300px]"></div>' : classicChart(ind, items)}
+          ${skyView === 'sky' ? `
           <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-mist">
             ${legend(starIcon('#f0f5ff', 12), '<strong class="text-white">Adopt</strong>')}
             ${legend(starIcon('#7dd3fc', 10), '<strong class="text-white">Trial</strong>')}
@@ -337,9 +411,9 @@ export function initRadarApp() {
             ${legend('<span class="text-rose-400">▼</span>', 'cooling')}
             ${legend('<span class="text-cyan-300">●</span>', 'new')}
             ${legend('<span class="text-amber-300">★</span>', "editor's pick")}
-          </div>
+          </div>` : ''}
           <p class="mt-3 text-center text-xs text-mist">
-            ${items.length} of ${ind.technologies.length} shown · hover a star to see what it builds on · click for the brief
+            ${items.length} of ${ind.technologies.length} shown · ${skyView === 'sky' ? 'hover a star to see what it builds on · click for the brief' : "blips nearer a ring's inner edge are closer to promotion · click or press Enter on a blip for the brief"}
           </p>
         </div>
         <aside>
@@ -1300,7 +1374,7 @@ export function initRadarApp() {
     if (state.tab === 'geography') void mountGeography(ind);
     cosmosHandle?.destroy();
     cosmosHandle = null;
-    if (state.tab === 'radar') mountCosmosView(ind);
+    if (state.tab === 'radar' && skyView === 'sky') mountCosmosView(ind);
   }
 
   // The boundary data is ~105KB, so it is only fetched when Geography is opened.
@@ -1526,6 +1600,11 @@ export function initRadarApp() {
         break;
       case 'dismiss-hint':
         markGuideSeen();
+        render();
+        break;
+      case 'sky-view':
+        skyView = el.dataset.view === 'classic' ? 'classic' : 'sky';
+        writePref(VIEW_KEY, skyView);
         render();
         break;
       case 'toggle-names':
