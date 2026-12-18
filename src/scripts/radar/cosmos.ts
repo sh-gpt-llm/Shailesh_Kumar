@@ -288,8 +288,8 @@ function placeStars(items: Technology[]) {
 
   // Relax overlaps so stars and their name labels never collide. Each star
   // owns a box covering its glow and its label to the right.
-  const labelW = (t: Technology) => Math.min(26, t.name.length) * 6.1 + 16;
-  const box = (p: (typeof placed)[number]) => ({ x0: p.x - 12, x1: p.x + labelW(p.tech), y0: p.y - 11, y1: p.y + 11 });
+  const labelW = (t: Technology) => Math.min(26, t.name.length) * 6.7 + 30;
+  const box = (p: (typeof placed)[number]) => ({ x0: p.x - 12, x1: p.x + labelW(p.tech), y0: p.y - 13, y1: p.y + 13 });
   for (let iter = 0; iter < 300; iter++) {
     let moved = false;
     for (let i = 0; i < placed.length; i++) {
@@ -516,6 +516,10 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
     ctx.translate(-W / 2, -H / 2);
     ctx.drawImage(sky, -M - px * 10 + drift, -M - py * 8, W + M * 2, H + M * 2);
     ctx.restore();
+    // Readability scrim: keeps the colour but lowers its brightness so stars
+    // and names always sit on a dark enough field.
+    ctx.fillStyle = `rgba(3,4,12,${0.4 * skyIn})`;
+    ctx.fillRect(0, 0, W, H);
 
     // Twinkling foreground stars.
     if (motion) {
@@ -566,8 +570,13 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
       ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = rgba(n.palette[3], 0.75);
       ctx.fillText(opts.quadrantCode(q).split('').join(' '), lx, ly - 16);
-      ctx.font = '600 15px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillStyle = rgba(n.palette[0], 1);
+      ctx.font = '700 15px ui-sans-serif, system-ui, sans-serif';
+      const title = opts.quadrantName(q).toUpperCase().split('').join('\u200a');
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillText(title, lx, ly);
+      ctx.fillStyle = rgba(n.palette[3], 1);
       ctx.shadowColor = rgba(n.palette[0], 0.9);
       ctx.shadowBlur = 14;
       ctx.fillText(opts.quadrantName(q).toUpperCase().split('').join('\u200a'), lx, ly);
@@ -596,6 +605,21 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
         ctx.stroke();
         ctx.restore();
       }
+    }
+
+    // A dark seat under every star separates it from the bright gas behind.
+    for (const s of stars) {
+      const ignite = intro ? Math.max(0, Math.min(1, (t - 600 - s.depth * 1400) / 700)) : 1;
+      const sx = s.x - px * 22;
+      const sy = s.y - py * 16;
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.look.core + 14);
+      g.addColorStop(0, `rgba(2,3,10,${0.85 * ignite})`);
+      g.addColorStop(0.55, `rgba(2,3,10,${0.6 * ignite})`);
+      g.addColorStop(1, 'rgba(2,3,10,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.look.core + 14, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.globalCompositeOperation = 'lighter';
@@ -647,19 +671,33 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
         ctx.stroke();
       }
 
-      blob(ctx, sx, sy, glow * tw * boost, rgb, 0.55 * k);
-      blob(ctx, sx, sy, glow * 0.4 * boost, [255, 255, 255], 0.32 * k);
-      drawSpikes(sx, sy, spike * tw * boost, rgb, 0.85 * k, 0.12);
-      ctx.fillStyle = rgba([255, 255, 255], k);
-      ctx.beginPath();
-      ctx.arc(sx, sy, core * boost, 0, Math.PI * 2);
-      ctx.fill();
+      blob(ctx, sx, sy, glow * tw * boost, rgb, 0.45 * k);
+      drawSpikes(sx, sy, spike * tw * boost, rgb, 0.9 * k, 0.12);
 
       if (isPick && k > 0) {
         drawSpikes(sx, sy, 16 * boost, [255, 214, 102], 0.9 * k, Math.PI / 4);
       }
     }
     ctx.globalCompositeOperation = 'source-over';
+
+    // Crisp star cores: a white centre with a ring in the star's class colour.
+    for (const s of stars) {
+      const ignite = intro ? Math.max(0, Math.min(1, (t - 600 - s.depth * 1400) / 700)) : 1;
+      const dim = focus && !rel.has(s.tech.id) ? 0.3 : 1;
+      const boost = hovered === s ? 1.35 : 1;
+      const r = (s.look.core + 1.2) * boost;
+      ctx.globalAlpha = ignite * dim;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.sx, s.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = rgba(s.look.rgb, 1);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(s.sx, s.sy, r + 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
 
     // Stance rings and labels.
     for (const s of stars) {
@@ -678,12 +716,21 @@ export function mountCosmos(el: HTMLElement, opts: CosmosOptions): CosmosHandle 
       if (opts.showNames || hovered === s) {
         const name = s.tech.name.length > 26 ? `${s.tech.name.slice(0, 25).trimEnd()}…` : s.tech.name;
         ctx.save();
-        ctx.globalAlpha = ignite * (hovered === s ? 1 : dim * 0.88);
-        ctx.font = `${hovered === s ? 600 : 500} 11px ui-sans-serif, system-ui, sans-serif`;
-        ctx.fillStyle = '#eef2ff';
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 6;
-        ctx.fillText(name, s.sx + 10, s.sy + 4);
+        ctx.globalAlpha = ignite * (hovered === s ? 1 : dim);
+        ctx.font = `${hovered === s ? 600 : 500} 12px ui-sans-serif, system-ui, sans-serif`;
+        // Each name sits on its own dark pill so it reads on any part of the sky.
+        const tw = ctx.measureText(name).width;
+        const bx = s.sx + 11;
+        const by = s.sy - 10;
+        ctx.fillStyle = 'rgba(5,7,18,0.82)';
+        ctx.strokeStyle = hovered === s ? 'rgba(253,224,71,0.8)' : rgba(s.look.rgb, 0.35);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + 12, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(name, bx + 6, s.sy + 4.2);
         ctx.restore();
       }
       // Keep the accessible hit target on top of the star.
