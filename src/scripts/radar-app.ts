@@ -20,6 +20,8 @@ import { layoutBlips, RING_BANDS } from './radar/layout';
 import { toCsv, toJson, download } from './radar/export';
 import { ROLE_PATHS, rolePathById } from './radar/roles';
 import type { GeoView, GlobeHandle } from './radar/geo';
+import { mountOrbit } from './radar/orbit';
+import type { OrbitHandle } from './radar/orbit';
 
 // Buttondown newsletter account that receives Radar sign-ups (buttondown.com/<username>).
 const BUTTONDOWN_USERNAME = 'shgptllm';
@@ -63,10 +65,36 @@ const quadrantCode = (q: QuadrantId) => QUADRANTS.find((x) => x.id === q)?.code 
 const pad2 = (n: number) => n.toString().padStart(2, '0');
 
 const GUIDE_SEEN_KEY = 'vantessence.radar.guide.seen';
+const VIEW_KEY = 'vantessence.radar.view';
+const MOTION_KEY = 'vantessence.radar.motion';
+
+const readPref = (key: string, fallback: string) => {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writePref = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable — the choice lasts for this visit only */
+  }
+};
 
 export function initRadarApp() {
   const root = document.getElementById('radar-app');
   if (!root) return;
+
+  // Orbit (animated 3D disc) is the default; Flat is the classic chart, kept
+  // for scanning every blip at once and for print.
+  let radarView: 'orbit' | 'flat' = readPref(VIEW_KEY, 'orbit') === 'flat' ? 'flat' : 'orbit';
+  let motionOn = readPref(MOTION_KEY, 'on') !== 'off';
+  let orbitHandle: OrbitHandle | null = null;
+  // The app re-renders on every state change; the intro plays only when the
+  // set of technologies on the chart changes, not when a modal opens.
+  let lastRadarKey = '';
 
   let state: RadarState = readStateFromUrl({
     industrySlug: DEFAULT_INDUSTRY_SLUG,
@@ -331,24 +359,52 @@ export function initRadarApp() {
     return `
       <div class="grid gap-8 lg:grid-cols-[1fr_270px]">
         <div class="glass rounded-3xl p-4 sm:p-7">
-          <div class="mb-3 flex items-center justify-between text-xs sm:text-sm">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 no-print">
+            <div class="inline-flex rounded-full border border-white/10 bg-white/5 p-1 text-xs" role="group" aria-label="Radar view">
+              <button data-action="radar-view" data-view="orbit" aria-pressed="${radarView === 'orbit'}" class="rounded-full px-3 py-1 transition ${radarView === 'orbit' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Orbit</button>
+              <button data-action="radar-view" data-view="flat" aria-pressed="${radarView === 'flat'}" class="rounded-full px-3 py-1 transition ${radarView === 'flat' ? 'bg-white text-ink font-semibold' : 'text-mist hover:text-white'}">Flat</button>
+            </div>
+            ${
+              radarView === 'orbit'
+                ? `<button data-action="toggle-motion" aria-pressed="${motionOn}" class="rounded-full border border-white/10 px-3 py-1 text-xs text-mist transition hover:bg-white/10 hover:text-white">${motionOn ? '❚❚ Pause motion' : '▶ Play motion'}</button>`
+                : ''
+            }
+          </div>
+          ${
+            radarView === 'flat'
+              ? `<div class="mb-3 flex items-center justify-between text-xs sm:text-sm">
             <span class="font-display font-semibold text-white">Q04 <em class="not-italic text-mist">${esc(quadrantName(4))}</em></span>
             <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(1))}</em> Q01</span>
-          </div>
-          <svg viewBox="0 0 ${size} ${size}" class="mx-auto w-full max-w-2xl" role="img" aria-label="Technology radar chart">
+          </div>`
+              : ''
+          }
+          ${
+            radarView === 'orbit'
+              ? `<div id="orbit-canvas" class="min-h-[320px]"></div>`
+              : `<svg viewBox="0 0 ${size} ${size}" class="mx-auto w-full max-w-2xl" role="img" aria-label="Technology radar chart">
             ${ringFills}
             ${ringStrokes}
             <line x1="${cx}" y1="4" x2="${cx}" y2="${size - 4}" stroke="#fff" stroke-opacity="0.08" />
             <line x1="4" y1="${cy}" x2="${size - 4}" y2="${cy}" stroke="#fff" stroke-opacity="0.08" />
             ${ringLabels}
             ${dots}
-          </svg>
-          <div class="mt-3 flex items-center justify-between text-xs sm:text-sm">
+          </svg>`
+          }
+          ${
+            radarView === 'flat'
+              ? `<div class="mt-3 flex items-center justify-between text-xs sm:text-sm">
             <span class="font-display font-semibold text-white">Q03 <em class="not-italic text-mist">${esc(quadrantName(3))}</em></span>
             <span class="font-display font-semibold text-white"><em class="not-italic text-mist">${esc(quadrantName(2))}</em> Q02</span>
-          </div>
+          </div>`
+              : ''
+          }
           <p class="mt-5 text-center text-xs text-mist">
-            ${items.length} of ${ind.technologies.length} shown · blips nearer a ring's inner edge are closer to promotion · click or press Enter on a blip for the brief
+            ${items.length} of ${ind.technologies.length} shown ·
+            ${
+              radarView === 'orbit'
+                ? 'taller pillars = faster momentum · drag or use ← → to turn the disc · hover an orb to see what it builds on · click for the brief'
+                : "blips nearer a ring's inner edge are closer to promotion · click or press Enter on a blip for the brief"
+            }
           </p>
         </div>
         <aside class="space-y-3">
@@ -1305,6 +1361,9 @@ export function initRadarApp() {
 
     bind();
     if (state.tab === 'geography') void mountGeography(ind);
+    orbitHandle?.destroy();
+    orbitHandle = null;
+    if (state.tab === 'radar' && radarView === 'orbit') mountOrbitView(ind);
   }
 
   // The boundary data is ~105KB, so it is only fetched when Geography is opened.
@@ -1323,6 +1382,29 @@ export function initRadarApp() {
     } catch {
       host.innerHTML = `<p class="text-sm text-mist">The map could not be loaded. The ranking list on the right still shows the full picture.</p>`;
     }
+  }
+
+  function mountOrbitView(ind: IndustryRadar) {
+    const host = document.getElementById('orbit-canvas');
+    if (!host) return;
+    const items = filteredTech(ind);
+    const key = `${ind.slug}|${items.map((t) => t.id).join(',')}`;
+    const intro = key !== lastRadarKey;
+    lastRadarKey = key;
+    orbitHandle = mountOrbit(host, {
+      items,
+      ringColor: RING_COLOR,
+      ringLabel: (r) => ringLabel(r),
+      quadrantName,
+      picks: ind.editorsPicks,
+      stanceColor: (id) => {
+        const stance = position[id];
+        return stance ? (STANCES.find((s) => s.id === stance)?.color ?? null) : null;
+      },
+      motion: motionOn,
+      intro,
+      onSelect: (id) => setState({ selectedId: id }),
+    });
   }
 
   function highlightGeoRow(place: string | null) {
@@ -1506,6 +1588,17 @@ export function initRadarApp() {
         break;
       case 'dismiss-hint':
         markGuideSeen();
+        render();
+        break;
+      case 'radar-view':
+        radarView = el.dataset.view === 'flat' ? 'flat' : 'orbit';
+        writePref(VIEW_KEY, radarView);
+        lastRadarKey = '';
+        render();
+        break;
+      case 'toggle-motion':
+        motionOn = !motionOn;
+        writePref(MOTION_KEY, motionOn ? 'on' : 'off');
         render();
         break;
     }
